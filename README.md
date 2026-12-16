@@ -129,3 +129,13 @@ Sitemap, canonical/OG/X metadata and Article schema use the configured applicati
 [Production launch checklist](docs/PRODUCTION_LAUNCH_CHECKLIST.md) · [Analytics contract](docs/ANALYTICS.md)
 
 Homepage photography: [Lisbon tram](https://images.unsplash.com/photo-1585208798174-6cedd86e019a) and [Aegean coast](https://images.unsplash.com/photo-1533105079780-92b9be482077) via Unsplash. Crops are served locally.
+
+### Local place lookup
+
+Explore loads the three files in `public/atlas` on demand. When live geocoding is disabled or fails, a pin uses approximate country boundaries, nearby indexed settlements and airport distances. No coordinates are sent to a third party for this fallback. The closest city is a planning base, not an address. Airports are candidates to check, not flight schedules. Distances are great-circle estimates. Unknown pins retain coordinates; the planner accepts an editable place or coordinate pair.
+
+Data snapshot 2026-12-16. To refresh, run `python3 scripts/build-atlas.py cities15000.zip ne_50m_admin_0_countries.geojson airports.csv` from the repository root using:
+
+- [GeoNames cities15000](https://download.geonames.org/export/dump/cities15000.zip), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Settlement names, time zones, country codes and rounded coordinates filtered and sorted by population.
+- [Natural Earth 1:50m country polygons](https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson), public domain. Quantized rings, not authoritative boundaries.
+- [OurAirports](https://davidmegginson.github.io/ourairports-data/airports.csv), public domain. Airports marked for scheduled service with IATA codes; check current service directly.

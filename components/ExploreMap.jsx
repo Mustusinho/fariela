@@ -4,7 +4,7 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 're
 import 'mapbox-gl/dist/mapbox-gl.css'
 
 const styles = {
-  satellite: 'mapbox://styles/mapbox/standard-satellite',
+  satellite: 'mapbox://styles/mapbox/satellite-streets-v12',
   streets: 'mapbox://styles/mapbox/standard'
 }
 
@@ -93,7 +93,7 @@ const ExploreMap = forwardRef(function ExploreMap(
         })
         map.on('error', (event) => {
           const status = event.error?.status
-          if (status === 401 || status === 403) {
+          if (status === 401 || status === 403 || (status === 404 && !event.tile)) {
             fail()
           }
         })
@@ -161,7 +161,7 @@ const ExploreMap = forwardRef(function ExploreMap(
     const map = mapRef.current
     if (!ready || !map || view === start.current.view) return
     start.current.view = view
-    map.setStyle(styles[view])
+    map.setStyle(styles[view], { diff: false })
     if (view === 'streets' && map.getZoom() < 10)
       map.easeTo({
         zoom: 11,

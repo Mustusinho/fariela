@@ -7,6 +7,7 @@ import {
   Search,
   X,
   MapPin,
+  Plane,
   Shield,
   Luggage,
   DollarSign,
@@ -29,6 +30,7 @@ import { trackEvent as recordProductEvent } from '@/lib/events'
 
 import Globe3D, { ZoomControls } from '@/components/Globe3D'
 import { featuredDestinations } from '@/lib/db/data'
+import { lookupPin, searchAtlas, locatePin } from '@/lib/atlas.mjs'
 import { distanceKm } from '@/lib/location.mjs'
 
 // ─── Place name normalization ─────────────────────────────────────────────────
@@ -143,7 +145,8 @@ function DestinationPanel({
   onClose,
   onOpenChat,
   isMobile,
-  onHeightPxChange
+  onHeightPxChange,
+  onChooseCity
 }) {
   const [vh, setVh] = useState(800)
   const closeRef = useRef(null)
@@ -190,7 +193,28 @@ function DestinationPanel({
   }, [heightPx, isMobile, onHeightPxChange])
 
   const displayName = destination?.displayName || destination?.name
-  const subtitle = destination?.subtitle || destination?.country
+  const { coordinates, nearby, timeZone, country, isRemoteArea } = destination
+  const subtitle = isRemoteArea && coordinates ? coordinates : destination.subtitle || country
+  const planName = isRemoteArea && coordinates ? coordinates : destination.name
+  const params = new URLSearchParams({ destination: planName })
+  if (country) params.set('country', country)
+  const planLink = (
+    <Link href={'/plan?' + params} className="btn-primary block text-center">
+      {isRemoteArea && coordinates ? 'Plan from this pin' : 'Plan this trip'}
+    </Link>
+  )
+  const note =
+    isRemoteArea && coordinates
+      ? 'No city confirmed. Keep the pin or choose a base below.'
+      : coordinates
+        ? 'Pin at ' +
+          coordinates +
+          (Number.isFinite(destination.km)
+            ? ' · ' +
+              (destination.km < 1 ? 'Under 1' : Math.round(destination.km)) +
+              ' km from the centre'
+            : '')
+        : 'Check current details before booking.'
 
   const tripContextLine = [
     tripContext?.style && STYLE_LABEL[tripContext.style],
@@ -203,6 +227,47 @@ function DestinationPanel({
   // Brief content — inline JSX (no inner function component, avoids unmount issue)
   const briefContent = brief ? (
     <div className="divide-y divide-gray-50">
+      {timeZone && (
+        <div className="px-5 py-3 bg-blue-50 text-sm text-blue-900">
+          <strong>Time zone</strong> · {timeZone.replaceAll('_', ' ')}
+        </div>
+      )}
+      {destination.airports?.length > 0 && (
+        <div className="px-5 py-4">
+          <SectionLabel icon={Plane} label="Airports to check" />
+          {destination.airports.map((airport) => (
+            <p key={airport.iata} className="text-sm mb-1">
+              <strong>{airport.iata}</strong> · {airport.name} ·{' '}
+              {airport.km < 1 ? '<1' : Math.round(airport.km)} km
+            </p>
+          ))}
+          <p className="text-xs text-gray-600 mt-2">
+            Distances are straight-line. Confirm flights and ground transfers before booking.
+          </p>
+        </div>
+      )}
+      {nearby?.length > 0 && (
+        <div className="px-5 py-4">
+          <SectionLabel icon={MapPin} label="Other places to explore" />
+          <p className="text-xs text-gray-600 mb-2">Straight-line distance from your pin</p>
+          {nearby.map((city) => (
+            <button
+              key={city.lat + ':' + city.lng}
+              type="button"
+              className="w-full flex items-center justify-between gap-2 min-h-11 py-2 text-sm text-left font-semibold text-primary hover:underline"
+              onClick={() => onChooseCity(city)}
+            >
+              <span>
+                {city.name}
+                {city.country !== country && ', ' + city.country}
+              </span>
+              <span className="whitespace-nowrap">
+                {city.km < 1 ? '<1' : Math.round(city.km)} km →
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
       {/* Overview */}
       {brief.overview && (
         <div className="px-5 py-4">
@@ -425,10 +490,7 @@ function DestinationPanel({
               {tripContextLine && (
                 <p className="text-white/75 text-xs font-medium mb-2.5">{tripContextLine}</p>
               )}
-              <p className="text-xs text-gray-700 bg-white/90 rounded-xl p-2 mt-2">
-                Explore the notes below, then make a plan for this place. Verify changing details
-                before booking.
-              </p>
+              <p className="text-xs text-gray-700 bg-white/90 rounded-xl p-2 mt-2">{note}</p>
             </>
           )}
         </div>
@@ -448,21 +510,7 @@ function DestinationPanel({
 
         {/* Footer */}
         <div className="border-t border-gray-100 bg-gray-50 px-4 py-4 flex-shrink-0">
-          {!destination?.isRemoteArea && (
-            <>
-              <Link
-                href={`/plan?destination=${encodeURIComponent(destination.name)}`}
-                className="btn-primary block text-center mb-3"
-              >
-                Plan this trip
-              </Link>
-            </>
-          )}
-          {destination?.isRemoteArea && (
-            <Link href="/plan" className="btn-primary block text-center mb-3">
-              Plan a nearby city →
-            </Link>
-          )}
+          {planLink}
           {onOpenChat && (
             <button
               onClick={onOpenChat}
@@ -564,10 +612,7 @@ function DestinationPanel({
               </div>
             </div>
             {tripContextLine && <p className="text-gray-500 text-xs mt-1.5">{tripContextLine}</p>}
-            <p className="text-xs text-gray-700 bg-white/90 rounded-xl p-2 mt-2">
-              Explore these planning notes, then make a plan. Verify changing details before
-              booking.
-            </p>
+            <p className="text-xs text-gray-700 bg-white/90 rounded-xl p-2 mt-2">{note}</p>
           </>
         )}
       </div>
@@ -590,21 +635,7 @@ function DestinationPanel({
         className="border-t border-gray-100 p-3 bg-gray-50 flex-shrink-0"
         style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 12px)' }}
       >
-        {!destination?.isRemoteArea && (
-          <>
-            <Link
-              href={`/plan?destination=${encodeURIComponent(destination.name)}`}
-              className="btn-primary block text-center mb-3"
-            >
-              Plan this trip
-            </Link>
-          </>
-        )}
-        {destination?.isRemoteArea && (
-          <Link href="/plan" className="btn-primary block text-center mb-3">
-            Plan a nearby city →
-          </Link>
-        )}
+        {planLink}
         {onOpenChat && (
           <button
             onClick={onOpenChat}
@@ -851,7 +882,6 @@ function GlobePageContent() {
   const hasMapToken = Boolean(process.env.NEXT_PUBLIC_MAPBOX_TOKEN?.startsWith('pk.'))
   const lastView = useRef({ lat: 37, lng: 8 })
 
-  const [pin, setPin] = useState(null)
   const [canLookup, setCanLookup] = useState(null)
   const [isMobile, setIsMobile] = useState(false)
 
@@ -957,7 +987,7 @@ function GlobePageContent() {
 
   function sceneReady() {
     setGlobeReady(true)
-    const target = selectedDestination || pin
+    const target = selectedDestination
     if (target) flyToLocation(target.lat, target.lng)
     else if (view === 'earth') globeRef.current?.pointOfView(lastView.current)
   }
@@ -975,15 +1005,17 @@ function GlobePageContent() {
       setBrief(fallbackBrief(destination?.name))
       if (destination?.isRemoteArea || destination?.planningEligible === false) {
         setBrief({
+          ...fallbackBrief(destination.name),
           overview:
             destination.explanation ||
-            'Explore this region by searching for a travel city. No city-specific brief has been generated.'
+            'General preparation checklist. Confirm access, transport and a suitable place to stay before planning around this area.'
         })
         setIsLoadingBrief(false)
         return
       }
-      if (!aiAvailable) {
-        setBrief(curatedBriefFor(destination) || fallbackBrief(destination?.name))
+      const local = curatedBriefFor(destination)
+      if (!aiAvailable || local) {
+        setBrief(local || fallbackBrief(destination?.name))
         setIsLoadingBrief(false)
         return
       }
@@ -1040,7 +1072,6 @@ function GlobePageContent() {
     geoRequestId.current++
     geoAbortRef.current?.abort()
     setSearching(false)
-    setPin(null)
     setLocationMessage('')
     setSearchResults([])
     setSearchError('')
@@ -1055,7 +1086,7 @@ function GlobePageContent() {
   )
 
   const handleMarkerClick = (point) => {
-    if (point === pin || point === selectedDestination) return
+    if (point === selectedDestination) return
     cancelLookup()
     flyToLocation(point.lat, point.lng)
     selectDestination(point, { track: true })
@@ -1067,46 +1098,49 @@ function GlobePageContent() {
       setSelectedDestination(null)
       setPanelHeightPx(0)
       flyToLocation(lat, lng, 1.8)
-      const offerPin = () => {
-        setPin({ lat, lng, name: 'Dropped pin' })
-        setLocationMessage(
-          'Pin at ' +
-            lat.toFixed(2) +
-            ', ' +
-            lng.toFixed(2) +
-            '. Choose a city or enter a name to plan.'
-        )
-      }
-      const nearby = featuredDestinations.find((d) => distanceKm(lat, lng, d.lat, d.lng) < 20)
+      const id = ++geoRequestId.current
       trackEvent('globe_location_selected', {})
-      if (!canLookup) {
-        if (nearby) selectDestination(nearby)
-        else offerPin()
+      setLocationMessage('Identifying the selected area…')
+      const featured = featuredDestinations.find((d) => distanceKm(lat, lng, d.lat, d.lng) < 15)
+      const pin = locatePin(lat, lng)
+      const show = (place) => {
+        if (id !== geoRequestId.current) return
+        setLocationMessage('')
+        selectDestination({ ...place, lat, lng, coordinates: pin.coordinates })
+      }
+      if (featured) {
+        show({ ...featured, km: distanceKm(lat, lng, featured.lat, featured.lng) })
         return
       }
-      const id = ++geoRequestId.current
-      setLocationMessage('Identifying the selected area…')
-      geoAbortRef.current?.abort()
-      const controller = new AbortController()
-      geoAbortRef.current = controller
-      try {
-        const response = await fetch('/api/geocode/reverse', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          signal: controller.signal,
-          body: JSON.stringify({ lat, lng })
-        })
-        const data = await response.json()
-        if (id !== geoRequestId.current) return
-        if (!response.ok || data.kind === 'unknown') {
-          offerPin()
-          return
+      if (canLookup) {
+        const controller = new AbortController()
+        geoAbortRef.current = controller
+        const timeout = setTimeout(() => controller.abort(), 4500)
+        try {
+          const response = await fetch('/api/geocode/reverse', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: controller.signal,
+            body: JSON.stringify({ lat, lng })
+          })
+          if (response.ok) {
+            const data = await response.json()
+            if (data.planningEligible && data.name) {
+              show(data)
+              return
+            }
+          }
+        } catch {
+          // A timeout or unavailable service still leaves the local atlas usable.
+        } finally {
+          clearTimeout(timeout)
         }
-        const destination = { id: 'custom', ...data, ...normalizePlaceName(data), slug: 'custom' }
-        selectDestination(destination)
-        setLocationMessage(data.planningEligible ? '' : data.explanation)
-      } catch (e) {
-        if (e.name !== 'AbortError' && id === geoRequestId.current) offerPin()
+      }
+      if (id !== geoRequestId.current) return
+      try {
+        show(await lookupPin(lat, lng))
+      } catch {
+        show(pin)
       }
     },
     [canLookup, trackEvent, selectDestination, flyToLocation, cancelLookup]
@@ -1165,23 +1199,34 @@ function GlobePageContent() {
     cancelLookup()
     trackEvent('destination_search', {})
     const local = featuredDestinations.filter((d) =>
-      normalize(d.name + ' ' + d.country).includes(normalize(searchQuery).replaceAll(',', ''))
+      normalize(d.name + ' ' + d.country).includes(
+        normalize(searchQuery)
+          .replaceAll(',', '')
+          .replace(/^tokio\b/, 'tokyo')
+      )
     )
     if (local.length) {
       if (local.length === 1) handleMarkerClick(local[0])
       else setSearchResults(local.map((d) => ({ ...d, kind: 'featured', planningEligible: true })))
       return
     }
-    const unavailable = 'Live search is unavailable. Try a featured place or plan by name.'
-    if (canLookup === false) {
-      setSearchError(unavailable)
-      return
-    }
+    const unavailable = 'No match found. Try a different spelling or plan by name.'
     const id = ++geoRequestId.current
     const controller = new AbortController()
     geoAbortRef.current = controller
     setSearching(true)
     try {
+      const localSearch = async () => {
+        const matches = await searchAtlas(searchQuery)
+        if (id !== geoRequestId.current) return
+        if (!matches.length) setSearchError(unavailable)
+        else if (matches.length === 1) chooseSearchResult(matches[0])
+        else setSearchResults(matches)
+      }
+      if (!canLookup) {
+        await localSearch()
+        return
+      }
       const response = await fetch('/api/geocode/search', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -1190,13 +1235,7 @@ function GlobePageContent() {
       })
       const data = await response.json()
       if (id !== geoRequestId.current) return
-      if (!response.ok) {
-        setSearchError(
-          response.status === 429 ? 'Too many searches. Please try again later.' : unavailable
-        )
-        return
-      }
-      if (!data.length) setSearchError('No places found. Try a city and country.')
+      if (!response.ok || !data.length) await localSearch()
       else if (data.length === 1) chooseSearchResult(data[0])
       else setSearchResults(data)
     } catch (e) {
@@ -1252,7 +1291,6 @@ function GlobePageContent() {
               Plan the place I typed →
             </Link>
           )}
-          {pin && <Link href="/plan">Enter a destination to plan →</Link>}
         </div>
         <div className="featured-heading">
           <h2>Featured places</h2>
@@ -1283,6 +1321,11 @@ function GlobePageContent() {
           >
             Geocoding © OpenStreetMap contributors
           </a>
+          {' · '}
+          <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">
+            GeoNames
+          </a>
+          {' · Natural Earth · OurAirports'}
           {!detailedMapsAvailable && ' · Earth: NASA'}
         </div>
       </section>
@@ -1306,7 +1349,7 @@ function GlobePageContent() {
             <ExploreMap
               ref={mapRef}
               destinations={featuredDestinations}
-              selectedDestination={selectedDestination || pin}
+              selectedDestination={selectedDestination}
               showMarkers={showMarkers}
               onPointClick={handleGlobeClick}
               onDestinationClick={handleMarkerClick}
@@ -1330,11 +1373,11 @@ function GlobePageContent() {
                 ...(showMarkers
                   ? featuredDestinations.filter((d) => d.slug !== selectedDestination?.slug)
                   : []),
-                ...(selectedDestination ? [selectedDestination] : pin ? [pin] : [])
+                ...(selectedDestination ? [selectedDestination] : [])
               ]}
-              pointColor={(d) => (d === selectedDestination || d === pin ? '#ffffff' : '#ffd75d')}
+              pointColor={(d) => (d === selectedDestination ? '#ffffff' : '#ffd75d')}
               pointAltitude={0.005}
-              pointRadius={(d) => (d === selectedDestination || d === pin ? 1.15 : 0.72)}
+              pointRadius={(d) => (d === selectedDestination ? 1.15 : 0.72)}
               pointsTransitionDuration={0}
               pointLabel={(d) => {
                 const label = document.createElement('span')
@@ -1359,7 +1402,10 @@ function GlobePageContent() {
       {/* Panel */}
       {selectedDestination && (
         <DestinationPanel
-          key={selectedDestination.name + selectedDestination.lat}
+          key={[selectedDestination.name, selectedDestination.lat, selectedDestination.lng].join(
+            ':'
+          )}
+          onChooseCity={chooseSearchResult}
           destination={selectedDestination}
           brief={brief}
           isLoading={isLoadingBrief}

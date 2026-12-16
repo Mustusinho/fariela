@@ -56,10 +56,11 @@ function Choice({ label, name, value, options, onChange }) {
     </label>
   )
 }
-export default function Planner({ initialDestination }) {
+export default function Planner({ initialDestination, initialCountry = '' }) {
   const [input, setInput] = useState({
       ...defaults,
-      destination: initialDestination.slice(0, 120)
+      destination: initialDestination,
+      country: initialCountry
     }),
     [step, setStep] = useState(0),
     [ready, setReady] = useState(false),
@@ -72,12 +73,17 @@ export default function Planner({ initialDestination }) {
     try {
       const saved = JSON.parse(sessionStorage.getItem('femintravel-draft') || 'null')
       if (saved) {
+        const samePlace =
+          initialDestination === saved.input?.destination &&
+          (!initialCountry || initialCountry === saved.input?.country)
         setInput({
           ...defaults,
           ...saved.input,
-          ...(initialDestination ? { destination: initialDestination, passportNotes: '' } : {})
+          ...(initialDestination && !samePlace
+            ? { destination: initialDestination, country: initialCountry, passportNotes: '' }
+            : {})
         })
-        if (!initialDestination || initialDestination === saved.input?.destination) {
+        if (!initialDestination || samePlace) {
           setStep(saved.step || 0)
           if (
             saved.result &&
@@ -93,7 +99,7 @@ export default function Planner({ initialDestination }) {
       .then((r) => r.json())
       .then(setCap)
       .catch(() => {})
-  }, [initialDestination])
+  }, [initialDestination, initialCountry])
   useEffect(() => {
     if (ready)
       try {

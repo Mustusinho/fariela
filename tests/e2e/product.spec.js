@@ -150,7 +150,7 @@ test('globe alternative navigation preserves discovery and planner handoff witho
   await expect(page.getByText('82 / 100')).toHaveCount(0)
   await expect(page.getByRole('link', { name: 'Plan this trip', exact: true })).toHaveAttribute(
     'href',
-    '/plan?destination=Lisbon'
+    '/plan?destination=Lisbon&country=Portugal'
   )
   await page.getByRole('button', { name: 'Close panel' }).click()
   await page.getByLabel('Search city, region or country').fill('Portugal')
@@ -357,7 +357,7 @@ test('home destination search sends the selected place to the planner', async ({
   await expect(page.getByLabel('Destination', { exact: true })).toHaveValue('São Paulo')
 })
 
-test('an offline pin offers planning by name without making a disabled lookup', async ({
+test('offline pins identify cities, keep unknown points and populate the planner without live lookups', async ({
   page
 }) => {
   const lookups = []
@@ -373,13 +373,23 @@ test('an offline pin offers planning by name without making a disabled lookup', 
       return type.includes('webgl') ? null : getContext.call(this, type, ...args)
     }
   })
+  await page.goto('/globe?lat=29.26&lng=0.24')
+  await expect(page.getByRole('heading', { name: 'Timimoun' })).toBeVisible()
+  await expect(page.getByText('TMX', { exact: true })).toBeVisible()
+  await page.getByRole('link', { name: 'Plan this trip' }).click()
+  await expect(page.getByLabel('Destination', { exact: true })).toHaveValue('Timimoun')
+  await expect(page.getByLabel('Country (optional)')).toHaveValue('Algeria')
+  await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/globe?lat=0&lng=0')
-  await expect(page.getByText(/Pin at 0.00, 0.00/)).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Dropped pin' })).toBeVisible()
+  await page.getByRole('link', { name: 'Plan from this pin' }).click()
+  await expect(page.getByLabel('Destination', { exact: true })).toHaveValue('0.0000, 0.0000')
+  await expect(page.getByLabel('Country (optional)')).toHaveValue('')
+  await page.goto('/globe?lat=35.68&lng=139.76')
+  await expect(page.getByRole('heading', { name: 'Tokyo' })).toBeVisible()
+  await page.getByRole('button', { name: 'Close panel' }).click()
   await page.getByLabel('Search city, region or country').fill('Tbilisi')
   await page.getByRole('button', { name: 'Search places' }).click()
-  await expect(page.getByRole('link', { name: /Plan the place I typed/ })).toHaveAttribute(
-    'href',
-    '/plan?destination=Tbilisi'
-  )
+  await expect(page.getByRole('heading', { name: 'Tbilisi' })).toBeVisible()
   expect(lookups).toEqual([])
 })

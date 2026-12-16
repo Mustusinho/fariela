@@ -10,9 +10,16 @@ export const metadata = {
 }
 export default async function Plan({ searchParams }) {
   searchParams = await searchParams
+  const destination =
+    typeof searchParams.destination === 'string' ? searchParams.destination.slice(0, 120) : ''
+  const country = typeof searchParams.country === 'string' ? searchParams.country.slice(0, 80) : ''
   return (
     <main id="main-content" className="page-shell">
-      <Planner initialDestination={searchParams.destination || ''} />
+      <Planner
+        key={JSON.stringify([destination, country])}
+        initialDestination={destination}
+        initialCountry={country}
+      />
     </main>
   )
 }
