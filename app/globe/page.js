@@ -877,6 +877,12 @@ function GlobePageContent() {
   const [blocked, setBlocked] = useState(false)
   const markBlocked = useCallback(() => setBlocked(true), [])
   const [mapFailed, setMapFailed] = useState(false)
+  const [satelliteLimited, setSatelliteLimited] = useState(false)
+  useEffect(() => {
+    if (!satelliteLimited) return
+    const timer = setTimeout(() => setSatelliteLimited(false), 8000)
+    return () => clearTimeout(timer)
+  }, [satelliteLimited])
   const [mapCenter, setMapCenter] = useState({ lat: 37, lng: 8 })
   const [view, setView] = useState('earth')
   const hasMapToken = Boolean(process.env.NEXT_PUBLIC_MAPBOX_TOKEN?.startsWith('pk.'))
@@ -977,11 +983,12 @@ function GlobePageContent() {
     if (view === 'earth' || next === 'earth') {
       const center = globeRef.current?.pointOfView() || mapRef.current?.center()
       if (center) lastView.current = { lat: center.lat, lng: center.lng }
-      setMapCenter(lastView.current)
+      setMapCenter(selectedDestination || lastView.current)
       setGlobeReady(false)
       setBlocked(false)
     }
     setMapFailed(false)
+    setSatelliteLimited(false)
     setView(next)
   }
 
@@ -1356,6 +1363,11 @@ function GlobePageContent() {
               view={view}
               initialCenter={mapCenter}
               onReady={sceneReady}
+              onSatelliteUnavailable={() => {
+                if (view !== 'satellite') return
+                setView('streets')
+                setSatelliteLimited(true)
+              }}
               onFailure={() => {
                 setView('earth')
                 setMapFailed(true)
@@ -1392,6 +1404,11 @@ function GlobePageContent() {
             <div className="earth-tools">
               <ZoomControls globe={globeRef} />
             </div>
+          )}
+          {satelliteLimited && view === 'streets' && (
+            <p role="status" className="map-notice" style={{ bottom: 42 }}>
+              Satellite imagery is busy. Showing Streets. Try Satellite again later.
+            </p>
           )}
           {mapFailed && !blocked && (
             <p className="map-notice">Street maps unavailable. Showing Earth.</p>

@@ -18,6 +18,7 @@ const ExploreMap = forwardRef(function ExploreMap(
     onPointClick,
     onDestinationClick,
     onReady,
+    onSatelliteUnavailable,
     onFailure
   },
   ref
@@ -25,14 +26,28 @@ const ExploreMap = forwardRef(function ExploreMap(
   const containerRef = useRef(null)
   const mapRef = useRef(null)
   const mapboxRef = useRef(null)
-  const callbacksRef = useRef({ onPointClick, onDestinationClick, onReady, onFailure })
+  const callbacksRef = useRef({
+    onPointClick,
+    onDestinationClick,
+    onReady,
+    onSatelliteUnavailable,
+    onFailure
+  })
   const markersRef = useRef([])
-  const start = useRef({ view, initialCenter })
+  const start = useRef({ view, initialCenter, focused: Boolean(selectedDestination) })
+  const tileFailures = useRef(0)
+  const fallbackTimer = useRef(null)
 
   const [ready, setReady] = useState(false)
   const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || ''
 
-  callbacksRef.current = { onPointClick, onDestinationClick, onReady, onFailure }
+  callbacksRef.current = {
+    onPointClick,
+    onDestinationClick,
+    onReady,
+    onSatelliteUnavailable,
+    onFailure
+  }
 
   useImperativeHandle(
     ref,
@@ -77,7 +92,7 @@ const ExploreMap = forwardRef(function ExploreMap(
           style: styles[start.current.view],
           projection: 'globe',
           center: [start.current.initialCenter.lng, start.current.initialCenter.lat],
-          zoom: start.current.view === 'streets' ? 11 : 3,
+          zoom: start.current.view === 'streets' ? 11 : start.current.focused ? 8 : 3,
           minZoom: 0.7,
           maxZoom: 20,
           attributionControl: true
@@ -91,8 +106,37 @@ const ExploreMap = forwardRef(function ExploreMap(
           setReady(true)
           callbacksRef.current.onReady()
         })
+        // A style can load with labels but no imagery. Allow partial tile failures
+        // to recover before switching to the street map at the same location.
+        map.on('sourcedata', (event) => {
+          if (
+            start.current.view === 'satellite' &&
+            event.source?.type === 'raster' &&
+            event.tile?.state === 'loaded'
+          ) {
+            tileFailures.current = 0
+            clearTimeout(fallbackTimer.current)
+            fallbackTimer.current = null
+          }
+        })
         map.on('error', (event) => {
           const status = event.error?.status
+          if (
+            start.current.view === 'satellite' &&
+            (status === 429 || status >= 500) &&
+            (event.source?.type === 'raster' ||
+              event.sourceId?.includes('satellite') ||
+              event.error?.url?.includes('mapbox.satellite'))
+          ) {
+            tileFailures.current++
+            if (tileFailures.current >= 3 && !fallbackTimer.current) {
+              fallbackTimer.current = setTimeout(() => {
+                if (active && start.current.view === 'satellite')
+                  callbacksRef.current.onSatelliteUnavailable()
+              }, 3000)
+            }
+            return
+          }
           if (status === 401 || status === 403 || (status === 404 && !event.tile)) {
             fail()
           }
@@ -105,6 +149,7 @@ const ExploreMap = forwardRef(function ExploreMap(
 
     return () => {
       clearTimeout(timer)
+      clearTimeout(fallbackTimer.current)
       resize.disconnect()
       active = false
       map?.remove()
@@ -160,9 +205,13 @@ const ExploreMap = forwardRef(function ExploreMap(
   useEffect(() => {
     const map = mapRef.current
     if (!ready || !map || view === start.current.view) return
+    const recovering = tileFailures.current >= 3
+    clearTimeout(fallbackTimer.current)
+    fallbackTimer.current = null
+    tileFailures.current = 0
     start.current.view = view
     map.setStyle(styles[view], { diff: false })
-    if (view === 'streets' && map.getZoom() < 10)
+    if (!recovering && view === 'streets' && map.getZoom() < 10)
       map.easeTo({
         zoom: 11,
         duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 650
