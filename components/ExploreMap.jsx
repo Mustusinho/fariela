@@ -39,7 +39,6 @@ const ExploreMap = forwardRef(function ExploreMap(
   const fallbackTimer = useRef(null)
 
   const [ready, setReady] = useState(false)
-  const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || ''
 
   callbacksRef.current = {
     onPointClick,
@@ -68,7 +67,9 @@ const ExploreMap = forwardRef(function ExploreMap(
   )
 
   useEffect(() => {
-    if (!containerRef.current || !token.startsWith('pk.')) return
+    if (!containerRef.current) return
+    const controller = new AbortController()
+    let sessionEnd
     let active = true
     let map
     const fail = () => {
@@ -79,12 +80,24 @@ const ExploreMap = forwardRef(function ExploreMap(
     resize.observe(containerRef.current)
 
     import('mapbox-gl/esm')
-      .then((mapboxgl) => {
+      .then(async (mapboxgl) => {
         if (!active) return
         if (!mapboxgl.supported()) {
           fail()
           return
         }
+        const response = await fetch('/api/maps/start', {
+          method: 'POST',
+          headers: { 'X-Fariela-Map': 'start' },
+          signal: controller.signal,
+          cache: 'no-store'
+        })
+        if (!response.ok) return fail()
+        const { token } = await response.json()
+        if (!active) return
+        if (!token?.startsWith('pk.')) return fail()
+        // End long-lived sessions before the provider's 12-hour renewal.
+        sessionEnd = setTimeout(fail, 11 * 60 * 60 * 1000)
         mapboxRef.current = mapboxgl
         map = new mapboxgl.Map({
           accessToken: token,
@@ -148,6 +161,8 @@ const ExploreMap = forwardRef(function ExploreMap(
       .catch(fail)
 
     return () => {
+      controller.abort()
+      clearTimeout(sessionEnd)
       clearTimeout(timer)
       clearTimeout(fallbackTimer.current)
       resize.disconnect()
@@ -156,7 +171,7 @@ const ExploreMap = forwardRef(function ExploreMap(
       mapRef.current = null
       mapboxRef.current = null
     }
-  }, [token])
+  }, [])
 
   useEffect(() => {
     const map = mapRef.current

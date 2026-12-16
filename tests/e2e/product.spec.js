@@ -393,3 +393,35 @@ test('offline pins identify cities, keep unknown points and populate the planner
   await expect(page.getByRole('heading', { name: 'Tbilisi' })).toBeVisible()
   expect(lookups).toEqual([])
 })
+
+test('map budget denial keeps the pin without any Mapbox traffic', async ({ page }) => {
+  const requests = []
+  let starts = 0
+  await page.route('**/*mapbox.com/**', (r) => {
+    requests.push(r.request().url())
+    return r.abort()
+  })
+  await page.route('**/api/capabilities', (r) =>
+    r.fulfill({ json: { maps: true, geocoding: false, ai: false } })
+  )
+  await page.route('**/api/maps/start', (r) => {
+    starts++
+    return r.fulfill({ status: 429, json: { available: false } })
+  })
+  await page.goto('/globe?focus=tokyo')
+  await expect(page.getByRole('heading', { name: 'Tokyo' })).toBeVisible()
+  expect(starts).toBe(0)
+  await page.getByRole('button', { name: 'Satellite' }).click()
+  await expect(page.getByText('Detailed maps unavailable. Showing Earth.')).toBeVisible({
+    timeout: 20000
+  })
+  expect(starts).toBe(1)
+  expect(requests).toEqual([])
+  await page.getByRole('link', { name: 'Plan this trip' }).click()
+  await expect(page.getByLabel('Destination', { exact: true })).toHaveValue('Tokyo')
+})
+test('a direct map request without an origin never gets a token', async ({ request }) => {
+  const response = await request.post('/api/maps/start', { headers: { 'X-Fariela-Map': 'start' } })
+  expect(response.status()).toBe(403)
+  expect(await response.json()).toEqual({ available: false })
+})

@@ -28,8 +28,8 @@ export default function Privacy() {
       <p>
         When you choose satellite or street maps, your browser requests map tiles from Mapbox. If
         live lookup is available, submitted place names or selected map coordinates may be sent to
-        Mapbox or OpenStreetMap’s Nominatim service. Selecting a point does not require access to
-        your device location.
+        OpenStreetMap’s Nominatim service. Selecting a point does not require access to your device
+        location.
       </p>
       <h2>Saved trips</h2>
       <p>

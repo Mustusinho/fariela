@@ -39,7 +39,7 @@ In the existing FeminTravel Vercel project, select **Preview** and restrict each
 | `OPENAI_TRAVEL_MODEL` | Optional central model selection; current default is `gpt-4o-mini`. `AI_MODEL` is not an alias. |
 | `RESEND_API_KEY` | Optional preview-only transactional-email key. If email is unavailable, add an empty branch override to shadow the shared legacy key. |
 | `EMAIL_FROM` | Pair with Resend: use an actually verified sender/domain. If email is unavailable, also add an empty branch override. Leave both email variables empty together. |
-| `MAPBOX_TOKEN` | Optional preview-only geocoder credential. Add an empty branch override if not using it, so the shared legacy credential is not used when live mode is enabled. Curated destination search needs no token. |
+| `MAPBOX_MAPS_ENABLED` | Leave false. Preview uses Earth and the local atlas; Mapbox is production-only and never used for search. |
 | `FEMINTRAVEL_PREVIEW_CHECKLIST` | Keep the existing branch override `true` until the live-integration verification gate passes. This disables provider calls/storage even when credentials are present. |
 | `NEXT_PUBLIC_ANALYTICS_ENABLED` | Keep `false` during initial provider QA unless limited first-party measurement is deliberately enabled. |
 | `SITE_INDEXING_ENABLED` | Keep `false`; preview remains noindex regardless. |

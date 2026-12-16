@@ -1,6 +1,8 @@
 import { featuredDestinations, blogPosts } from '@/lib/db/data'
 import { generateTravelBrief, generateChatResponse, generateTripPlan } from '@/lib/openai'
 import { reverseGeocode, forwardGeocode, searchLocations } from '@/lib/geocoding'
+import { mapsAvailable, reserveMap } from '@/lib/map-budget.mjs'
+import { getSupabase } from '@/lib/db/supabase'
 import { readConfig } from '@/lib/config.mjs'
 import {
   leadSchema,
@@ -29,6 +31,7 @@ export async function GET(request, { params }) {
     if (route === 'capabilities') {
       const c = readConfig()
       return json({
+        maps: mapsAvailable(c, new URL(request.url).origin),
         ai: c.ai,
         geocoding:
           !c.previewChecklist &&
@@ -63,6 +66,20 @@ export async function POST(request, { params }) {
   const route = (params.path || []).join('/')
   try {
     sameOrigin(request)
+    if (route === 'maps/start') {
+      const origin = request.headers.get('origin')
+      if (
+        !mapsAvailable(readConfig(), origin) ||
+        origin !== new URL(request.url).origin ||
+        request.headers.get('sec-fetch-site') !== 'same-origin' ||
+        request.headers.get('x-fariela-map') !== 'start'
+      ) {
+        return json({ available: false }, 403)
+      }
+      await rateLimit(request, 'map_start', 12, 3600)
+      if (!(await reserveMap(getSupabase().supabase))) return json({ available: false }, 429)
+      return json({ token: process.env.MAPBOX_PUBLIC_TOKEN })
+    }
     if (route === 'ai/brief') {
       const b = await readBody(request, aiBriefSchema)
       if (readConfig().ai) {
@@ -107,7 +124,7 @@ export async function POST(request, { params }) {
     }
     if (route === 'geocode/reverse') {
       const b = await readBody(request, reverseSchema)
-      await rateLimit(request, 'geocode', 80)
+      await rateLimit(request, 'geocode_reverse', 40)
       return json(await reverseGeocode(b.lat, b.lng))
     }
     if (route === 'geocode/forward' || route === 'geocode/search') {
@@ -117,7 +134,7 @@ export async function POST(request, { params }) {
           `${d.name} ${d.country}`.toLowerCase().includes(b.query.toLowerCase())
         )
       )
-        await rateLimit(request, 'geocode', 80)
+        await rateLimit(request, 'geocode_search', 40)
       const data = route.endsWith('search')
         ? await searchLocations(b.query)
         : await forwardGeocode(b.query)

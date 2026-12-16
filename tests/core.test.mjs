@@ -1,4 +1,5 @@
 import test from 'node:test'
+import { mapsAvailable, reserveMap } from '../lib/map-budget.mjs'
 import assert from 'node:assert/strict'
 import {
   leadSchema,
@@ -110,7 +111,7 @@ test('checklist previews isolate inherited integrations without bypassing produc
   const preview = { ...inherited, VERCEL_ENV: 'preview' }
   const config = readConfig(preview)
   assert.equal(config.previewChecklist, true)
-  for (const feature of ['ai', 'storage', 'email', 'analytics', 'mapbox', 'indexable'])
+  for (const feature of ['ai', 'storage', 'email', 'analytics', 'indexable'])
     assert.equal(config[feature], false, feature)
   assert.deepEqual(configErrors(preview), [])
   assert.deepEqual(configErrors({ ...preview, SUPABASE_URL: undefined }), [])
@@ -279,4 +280,52 @@ test('reverse lookup rejects remote city matches and unverified villages', () =>
       .planningEligible,
     false
   )
+})
+
+test('detailed maps require production, opt-in, dedicated public token, storage and exact origin', () => {
+  const origin = 'https://travel.example'
+  const env = {
+    NEXT_PUBLIC_APP_URL: origin,
+    VERCEL_ENV: 'production',
+    SUPABASE_URL: 'https://test.invalid',
+    SUPABASE_SERVICE_ROLE_KEY: 'fixture',
+    RATE_LIMIT_SALT: 'x'.repeat(32),
+    MAPBOX_PUBLIC_TOKEN: 'pk.fixture.example',
+    MAPBOX_MAPS_ENABLED: 'true',
+    NEXT_PUBLIC_MAPBOX_TOKEN: 'pk.legacy.test'
+  }
+  assert.equal(mapsAvailable(readConfig(env), origin, env), true)
+  for (const patch of [
+    { VERCEL_ENV: 'preview' },
+    { MAPBOX_MAPS_ENABLED: undefined },
+    { MAPBOX_MAPS_ENABLED: 'false' },
+    { SUPABASE_URL: '' },
+    { RATE_LIMIT_SALT: 'short' },
+    { MAPBOX_PUBLIC_TOKEN: '' },
+    { MAPBOX_PUBLIC_TOKEN: 'sk.secret.example' }
+  ]) {
+    const config = { ...env, ...patch }
+    assert.equal(mapsAvailable(readConfig(config), origin, config), false)
+  }
+  for (const url of [
+    null,
+    'https://travel.example.evil',
+    'https://other.example',
+    'http://travel.example'
+  ])
+    assert.equal(mapsAvailable(readConfig(env), url, env), false)
+})
+test('concurrent map reservations stop at the daily or monthly ceiling and fail closed', async () => {
+  for (const [day, month] of [
+    [999, 0],
+    [0, 34999]
+  ]) {
+    const totals = { 'fariela:maps:day': day, 'fariela:maps:month': month }
+    const store = { rpc: async (_, args) => ({ data: ++totals[args.p_key] <= args.p_limit }) }
+    const results = await Promise.all(Array.from({ length: 5 }, () => reserveMap(store)))
+    assert.equal(results.filter(Boolean).length, 1)
+  }
+  assert.equal(await reserveMap(null), false)
+  assert.equal(await reserveMap({ rpc: async () => ({ data: true, error: 'offline' }) }), false)
+  assert.equal(await reserveMap({ rpc: async () => ({ data: null }) }), false)
 })

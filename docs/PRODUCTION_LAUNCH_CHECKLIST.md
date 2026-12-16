@@ -37,7 +37,7 @@ For the separate-account, owner-managed Supabase preview, follow [the exact isol
 - [ ] Add an owner-provided `OPENAI_API_KEY` only after Supabase request protection works. Set `OPENAI_TRAVEL_MODEL` to an available JSON-capable model (default `gpt-4o-mini`). Configure provider budget alerts and spending limits.
 - [ ] Test genuine AI generation, valid ordered days, safe fallback on malformed output/timeout and provider failure. Calls use a 25-second timeout, bounded tokens, no automatic retries, one-hour process cache and in-flight deduplication.
 - [ ] Verify per-visitor limits (trip generation 6/hour, shared AI 12/hour, chat 30/hour) and global paid-AI cap (200/hour). These are ceilings, not a monetary spending guarantee. Outside Vercel, public request identities share a conservative bucket.
-- [ ] Optional: set a valid server-only `MAPBOX_TOKEN` with provider restrictions/budget. Otherwise cached Nominatim submitted searches are available with shared global throttling once storage is configured. Curated search works without external setup. No remote autocomplete requests are made for each keystroke.
+- [ ] Keep `MAPBOX_MAPS_ENABLED=false` and omit `MAPBOX_PUBLIC_TOKEN` for no Mapbox calls. Confirm /api/capabilities shows maps:false and Earth → pin → plan works. See README for the optional metered mode, usage alerts and emergency shutdown.
 - [ ] Check ocean, desert, remote region and distant reverse matches do not produce city-specific briefs. Verify geocoding attribution, failure messaging and city search.
 
 ## Transactional email and contact

@@ -885,7 +885,7 @@ function GlobePageContent() {
   }, [satelliteLimited])
   const [mapCenter, setMapCenter] = useState({ lat: 37, lng: 8 })
   const [view, setView] = useState('earth')
-  const hasMapToken = Boolean(process.env.NEXT_PUBLIC_MAPBOX_TOKEN?.startsWith('pk.'))
+  const [mapsEnabled, setMapsEnabled] = useState(false)
   const lastView = useRef({ lat: 37, lng: 8 })
 
   const [canLookup, setCanLookup] = useState(null)
@@ -904,6 +904,7 @@ function GlobePageContent() {
     fetch('/api/capabilities')
       .then((r) => r.json())
       .then((c) => {
+        setMapsEnabled(c.maps === true)
         setAiAvailable(c.ai)
         setCanLookup(c.geocoding !== false)
       })
@@ -920,7 +921,7 @@ function GlobePageContent() {
   const [showMarkers, setShowMarkers] = useState(true)
 
   const [selectedDestination, setSelectedDestination] = useState(null)
-  const detailedMapsAvailable = hasMapToken && view !== 'earth'
+  const detailedMapsAvailable = mapsEnabled && view !== 'earth'
   const [brief, setBrief] = useState(null)
   const [isLoadingBrief, setIsLoadingBrief] = useState(false)
   const [globeReady, setGlobeReady] = useState(false)
@@ -1337,7 +1338,7 @@ function GlobePageContent() {
         </div>
       </section>
       <div className="explore-scene">
-        {hasMapToken && (
+        {mapsEnabled && (
           <div role="group" aria-label="Map view" className="map-modes">
             {['earth', 'satellite', 'streets'].map((mode) => (
               <button
@@ -1411,7 +1412,7 @@ function GlobePageContent() {
             </p>
           )}
           {mapFailed && !blocked && (
-            <p className="map-notice">Street maps unavailable. Showing Earth.</p>
+            <p className="map-notice">Detailed maps unavailable. Showing Earth.</p>
           )}
         </div>
       </div>
