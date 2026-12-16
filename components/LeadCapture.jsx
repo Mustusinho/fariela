@@ -51,8 +51,8 @@ export default function LeadCapture({ placement = 'homepage' }) {
   return (
     <section id="free-kit" className="kit-capture">
       <div>
-        <p className="eyebrow">A little preparation goes a long way</p>
-        <h2>Free Solo Travel Planning Kit</h2>
+        <p className="eyebrow">Before you go</p>
+        <h2>Free travel kit</h2>
         <p>
           General checklists for packing, arrival, documents, budget prep and emergency preparation.
           Use the planner for an itinerary based on your choices.

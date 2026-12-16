@@ -1,7 +1,7 @@
 'use client'
 
-import { forwardRef, useEffect, useMemo, useRef, useState } from 'react'
-import Link from 'next/link'
+import { Component, forwardRef, useEffect, useRef, useState } from 'react'
+import { Plus, Minus } from 'lucide-react'
 
 // This wrapper prevents iOS Safari from crashing by polyfilling WebGPU enums
 // BEFORE react-globe.gl/globe.gl code runs (they reference GPUShaderStage.*).
@@ -32,104 +32,167 @@ function ensureWebGpuEnums() {
   }
 }
 
-// WebGL check (if WebGL missing, show fallback)
-function hasWebGL() {
-  try {
-    const canvas = document.createElement('canvas')
-    return !!(canvas.getContext('webgl') || canvas.getContext('experimental-webgl'))
-  } catch {
-    return false
+// Keep search usable if a device refuses a second GL context or loses GPU access.
+class EarthBoundary extends Component {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  componentDidCatch() {
+    this.props.onFailure()
+  }
+  render() {
+    return this.state.failed ? null : this.props.children
   }
 }
 
+function configureEarth(globe, width, height) {
+  const renderer = globe.renderer()
+  const ratio = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(4000000 / (width * height)))
+  renderer.setPixelRatio(ratio)
+  globe.postProcessingComposer().setPixelRatio(ratio)
+  // The React wrapper exposes the scene, not the underlying globeMaterial getter.
+  globe.scene().traverse(({ material }) => {
+    if (!material?.map?.image?.src?.includes('/earth/')) return
+    material.specular?.set(0x000000)
+    material.map.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy())
+    material.map.needsUpdate = true
+  })
+  for (const light of globe.lights()) {
+    if (light.isAmbientLight) light.color.set(0xffffff)
+    if (light.isDirectionalLight) light.intensity = 0.8
+  }
+  const controls = globe.controls()
+  controls.minDistance = 150
+  controls.maxDistance = 650
+  controls.enableDamping = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  // Fit the whole sphere in the shorter side, including portrait screens.
+  const halfField = Math.tan((globe.camera().fov * Math.PI) / 360) * Math.min(1, width / height)
+  const altitude = Math.hypot(1, 1 / (0.945 * halfField)) - 1
+  globe.pointOfView({ lat: 37, lng: 8, altitude }, 0)
+}
+
+export function ZoomControls({ globe }) {
+  function zoom(factor) {
+    const api = globe.current
+    if (!api) return
+    const { altitude } = api.pointOfView()
+    api.pointOfView({ altitude: Math.min(5.5, Math.max(0.5, altitude * factor)) })
+  }
+  return (
+    <div className="earth-zoom">
+      <button type="button" aria-label="Zoom in" onClick={() => zoom(0.7)}>
+        <Plus size={21} />
+      </button>
+      <button type="button" aria-label="Zoom out" onClick={() => zoom(1 / 0.7)}>
+        <Minus size={21} />
+      </button>
+    </div>
+  )
+}
+
 const Globe3D = forwardRef(function Globe3D(
-  { className = '', loadingClassName = '', fallback = null, ...props },
+  { className = '', fallback, onBlocked, onGlobeReady, ...props },
   globeRef
 ) {
   const wrapRef = useRef(null)
-  const [size, setSize] = useState(0)
+  const [size, setSize] = useState({ width: 0, height: 0 })
   const [Globe, setGlobe] = useState(null)
   const [blocked, setBlocked] = useState(false)
+  const [ready, setReady] = useState(false)
+  const [texture, setTexture] = useState('/earth/earth-detail.jpg')
 
   useEffect(() => {
-    if (!wrapRef.current) return
-
-    // ResizeObserver prevents clientWidth null crashes
-    const ro = new ResizeObserver(([entry]) => {
-      const w = Math.floor(entry.contentRect.width)
-      setSize(w)
+    const node = wrapRef.current
+    const ro = new ResizeObserver(([{ contentRect }]) => {
+      setSize({ width: Math.floor(contentRect.width), height: Math.floor(contentRect.height) })
     })
-    ro.observe(wrapRef.current)
-    return () => ro.disconnect()
+    ro.observe(node)
+    const lost = () => setBlocked(true)
+    node.addEventListener('webglcontextlost', lost, true)
+    return () => {
+      ro.disconnect()
+      node.removeEventListener('webglcontextlost', lost, true)
+    }
   }, [])
 
   useEffect(() => {
-    if (typeof window === 'undefined') return
-
-    // If no WebGL, skip loading globe
-    if (!hasWebGL()) {
+    const gl = document.createElement('canvas').getContext('webgl2')
+    if (!gl) {
       setBlocked(true)
       return
     }
-
-    // Prevent iOS Safari crash
+    if (gl.getParameter(gl.MAX_TEXTURE_SIZE) < 5400) setTexture('/earth/earth-day.jpg')
+    gl.getExtension('WEBGL_lose_context')?.loseContext()
     ensureWebGpuEnums()
-
     let mounted = true
     import('react-globe.gl')
       .then((m) => {
-        if (!mounted) return
-        setGlobe(() => m.default)
+        if (mounted) setGlobe(() => m.default)
       })
       .catch(() => {
-        if (!mounted) return
-        setBlocked(true)
+        if (mounted) setBlocked(true)
       })
-
     return () => {
       mounted = false
     }
   }, [])
 
-  const Fallback = useMemo(() => {
-    if (fallback) return fallback
-    return (
-      <div className="w-full aspect-square rounded-[32px] bg-white/40 border border-white/50 backdrop-blur flex items-center justify-center text-center p-6">
-        <div>
-          <div className="text-4xl mb-3">🌍</div>
-          <div className="font-serif text-base text-gray-900 font-semibold mb-1">Globe Preview</div>
-          <p className="text-sm text-gray-600 mb-4">
-            3D globe isn&apos;t available here. Explore all destinations on the full Globe page.
-          </p>
-          <Link
-            href="/globe"
-            className="inline-flex items-center gap-1 text-sm font-semibold text-pink-600 hover:text-pink-700 transition-colors"
-          >
-            Open Globe →
-          </Link>
-        </div>
-      </div>
-    )
-  }, [fallback])
+  useEffect(() => {
+    if (blocked) {
+      onBlocked?.()
+      return
+    }
+    if (ready) return
+    const timeout = setTimeout(() => setBlocked(true), 20000)
+    return () => clearTimeout(timeout)
+  }, [blocked, ready, onBlocked])
+
+  useEffect(() => {
+    if (!ready || blocked) return
+    const globe = globeRef.current
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) globe.resumeAnimation()
+      else globe.pauseAnimation()
+    })
+    observer.observe(wrapRef.current)
+    return () => observer.disconnect()
+  }, [ready, blocked, globeRef])
 
   return (
-    <div ref={wrapRef} className={className}>
-      {blocked ? (
-        Fallback
-      ) : Globe && size > 0 ? (
-        <Globe ref={globeRef} width={size} height={size} {...props} />
-      ) : (
-        <div
-          className={
-            loadingClassName ||
-            'w-full aspect-square rounded-[32px] bg-white/30 border border-white/40 backdrop-blur flex items-center justify-center'
-          }
-        >
-          <div className="w-10 h-10 border-4 border-pink-300 border-t-transparent rounded-full animate-spin" />
-        </div>
+    <div ref={wrapRef} className={className + ' earth-surface'} data-ready={ready && !blocked}>
+      {!ready && !blocked && (
+        <span className="earth-loader" role="status">
+          Loading Earth…
+        </span>
       )}
+      {blocked
+        ? fallback
+        : Globe &&
+          size.width > 0 &&
+          size.height > 0 && (
+            <EarthBoundary onFailure={() => setBlocked(true)}>
+              <Globe
+                ref={globeRef}
+                {...size}
+                animateIn={false}
+                globeImageUrl={texture}
+                backgroundColor="rgba(0,0,0,0)"
+                atmosphereColor="#9ccfff"
+                atmosphereAltitude={0.1}
+                globeCurvatureResolution={2}
+                rendererConfig={{ antialias: true, alpha: true }}
+                onGlobeReady={() => {
+                  if (!globeRef.current) return
+                  configureEarth(globeRef.current, size.width, size.height)
+                  setReady(true)
+                  onGlobeReady?.()
+                }}
+                {...props}
+              />
+            </EarthBoundary>
+          )}
     </div>
   )
 })
-
 export default Globe3D

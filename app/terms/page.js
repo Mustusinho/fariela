@@ -10,9 +10,9 @@ export default function Terms() {
     <TrustPage title="Terms of Use">
       <h2>Planning assistance</h2>
       <p>
-        FeminTravel provides AI suggestions, curated notes and general planning checklists.
-        Information may be incomplete, inaccurate or out of date. An itinerary is a starting point
-        to review, not a booking or a guarantee.
+        Fariela provides AI suggestions, curated notes and general planning checklists. Information
+        may be incomplete, inaccurate or out of date. An itinerary is a starting point to review,
+        not a booking or a guarantee.
       </p>
       <h2>Verify before traveling</h2>
       <p>
@@ -24,7 +24,7 @@ export default function Terms() {
       <p>
         Booking searches open third-party websites. Providers control prices, availability, payment,
         cancellation and insurance terms. Review their terms and coverage before buying. Some
-        configured links may earn FeminTravel a commission and are labelled accordingly.
+        configured links may earn Fariela a commission and are labelled accordingly.
       </p>
       <h2>Your choices and saved links</h2>
       <p>

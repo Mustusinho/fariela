@@ -1,3 +1,4 @@
+import Brand from './Brand'
 import Link from 'next/link'
 import { socialLinks } from '@/lib/config.mjs'
 export default function Footer() {
@@ -6,13 +7,9 @@ export default function Footer() {
     <footer className="trust-footer">
       <div className="footer-grid">
         <div>
-          <Link href="/" className="brand">
-            ✦ FeminTravel
-          </Link>
-          <p>AI-powered travel planning for safer, smarter trips.</p>
-          <p>
-            Thoughtful preparation for women and friends, from the first idea to the journey home.
-          </p>
+          <Brand />
+          <p>Pick a place. Make it a trip.</p>
+          <p>Explore destinations, plan your days and take a checklist with you.</p>
         </div>
         <div>
           <h2>Plan</h2>
@@ -34,14 +31,14 @@ export default function Footer() {
           <Link href="/contact">Contact</Link>
           {socials.length > 0 && (
             <>
-              <h2 className="mt-6">Follow FeminTravel</h2>
+              <h2 className="mt-6">Follow Fariela</h2>
               {socials.map((s) => (
                 <a
                   key={s.label}
                   href={s.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={`FeminTravel on ${s.label} (opens in new tab)`}
+                  aria-label={`Fariela on ${s.label} (opens in new tab)`}
                 >
                   {s.label}
                 </a>
@@ -70,10 +67,10 @@ export default function Footer() {
           schedules and health guidance with official sources before booking.
         </p>
         <p>
-          Some booking links may be affiliate links. Where configured, FeminTravel may earn a
+          Some booking links may be affiliate links. Where configured, Fariela may earn a
           commission. Links are labelled so you can tell.
         </p>
-        <p>© {new Date().getFullYear()} FeminTravel</p>
+        <p>© {new Date().getFullYear()} Fariela</p>
       </div>
     </footer>
   )

@@ -13,7 +13,7 @@ import {
 } from 'lucide-react'
 
 export const metadata = {
-  title: 'Free Solo Travel Planning Kit — FeminTravel',
+  title: 'Free Travel Kit',
   description:
     'Your complete solo travel kit: safety checklists, packing lists, budget prep, and emergency planning.'
 }
@@ -22,9 +22,9 @@ const checklists = [
   {
     id: 'pre-trip',
     Icon: ShieldCheck,
-    color: 'from-pink-100 to-pink-50',
-    border: 'border-pink-200',
-    iconColor: 'text-pink-500',
+    color: 'from-blue-100 to-blue-50',
+    border: 'border-blue-200',
+    iconColor: 'text-blue-500',
     title: 'Pre-Trip Safety',
     subtitle: 'Before you book and pack',
     items: [
@@ -41,9 +41,9 @@ const checklists = [
   {
     id: 'arrival',
     Icon: MapPin,
-    color: 'from-purple-100 to-purple-50',
-    border: 'border-purple-200',
-    iconColor: 'text-purple-500',
+    color: 'from-sky-100 to-sky-50',
+    border: 'border-sky-200',
+    iconColor: 'text-sky-500',
     title: 'Arrival Checklist',
     subtitle: 'For your first hours in-destination',
     items: [
@@ -59,9 +59,9 @@ const checklists = [
   {
     id: 'packing',
     Icon: Luggage,
-    color: 'from-rose-100 to-rose-50',
-    border: 'border-rose-200',
-    iconColor: 'text-rose-500',
+    color: 'from-blue-100 to-blue-50',
+    border: 'border-blue-200',
+    iconColor: 'text-blue-500',
     title: 'Packing Checklist',
     subtitle: 'Smart packing for solo travel',
     items: [
@@ -137,9 +137,7 @@ function ChecklistCard({ checklist }) {
           <Icon className={`w-5 h-5 ${iconColor}`} />
         </div>
         <div>
-          <h2 className="font-['Playfair_Display'] font-bold text-gray-900 text-lg leading-tight">
-            {title}
-          </h2>
+          <h2 className="font-bold text-gray-900 text-lg leading-tight">{title}</h2>
           <p className="text-xs text-gray-500 mt-0.5">{subtitle}</p>
         </div>
       </div>
@@ -148,7 +146,7 @@ function ChecklistCard({ checklist }) {
           <li key={i} className="flex items-start gap-3 py-3">
             <input
               type="checkbox"
-              className="mt-0.5 w-4 h-4 flex-shrink-0 accent-pink-500 cursor-pointer"
+              className="mt-0.5 w-4 h-4 flex-shrink-0 accent-blue-500 cursor-pointer"
               aria-label={item}
             />
             <span className="text-sm text-gray-700 leading-relaxed">{item}</span>
@@ -161,27 +159,25 @@ function ChecklistCard({ checklist }) {
 
 export default function FreeKitPage() {
   return (
-    <main id="main-content" className="free-kit-page min-h-screen bg-[hsl(30,33%,98%)] pb-20">
+    <main id="main-content" className="free-kit-page min-h-screen bg-background pb-20">
       {/* Header */}
-      <div className="bg-gradient-to-br from-[hsl(346,74%,92%)] via-[hsl(300,40%,96%)] to-[hsl(270,50%,92%)] px-4 pt-8 pb-12">
+      <div className="bg-secondary px-4 pt-8 pb-12">
         <div className="max-w-2xl mx-auto">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-sm text-[hsl(346,74%,45%)] hover:underline mb-6"
+            className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline mb-6"
           >
-            ← Back to FeminTravel
+            ← Back to Fariela
           </Link>
           <div className="flex items-center gap-3 mb-3">
             <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center shadow-sm">
-              <CheckSquare className="w-6 h-6 text-[hsl(346,74%,55%)]" />
+              <CheckSquare className="w-6 h-6 text-primary" />
             </div>
             <div>
-              <h1 className="font-['Playfair_Display'] text-3xl md:text-4xl font-bold text-gray-900 leading-tight">
-                Free Solo Travel Planning Kit
+              <h1 className="text-3xl md:text-4xl font-bold text-gray-900 leading-tight">
+                Free travel kit
               </h1>
-              <p className="text-[hsl(346,74%,45%)] text-sm font-medium">
-                Your free planning resource
-              </p>
+              <p className="text-primary text-sm font-medium">Pack • Prepare • Arrive</p>
             </div>
           </div>
           <p className="text-gray-600 max-w-lg leading-relaxed">
@@ -210,7 +206,7 @@ export default function FreeKitPage() {
               <Globe className="w-5 h-5 text-indigo-500" />
             </div>
             <div>
-              <h2 className="font-['Playfair_Display'] font-bold text-gray-900 text-lg leading-tight">
+              <h2 className="font-bold text-gray-900 text-lg leading-tight">
                 Trip Starter Checklist
               </h2>
               <p className="text-xs text-gray-500 mt-0.5">The 7 things to sort before any trip</p>
@@ -242,9 +238,7 @@ export default function FreeKitPage() {
 
         {/* CTAs */}
         <div className="bg-white rounded-3xl border border-gray-100 shadow-sm p-6 text-center">
-          <p className="font-['Playfair_Display'] font-semibold text-lg text-gray-900 mb-1">
-            Ready to explore?
-          </p>
+          <p className="font-semibold text-lg text-gray-900 mb-1">Ready to explore?</p>
           <p className="text-gray-500 text-sm mb-5">
             Build an itinerary around your dates, interests and planning preferences.
           </p>

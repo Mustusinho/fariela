@@ -2,15 +2,15 @@ import Link from 'next/link'
 import TrustPage from '@/components/layout/TrustPage'
 import { pageMetadata } from '@/lib/metadata'
 export const metadata = pageMetadata(
-  'About FeminTravel',
-  'Thoughtful AI planning for women and friends.',
+  'About Fariela',
+  'Plan a trip on your own or with friends.',
   '/about'
 )
 export default function About() {
   return (
     <TrustPage
       title="A more thoughtful way to plan"
-      intro="FeminTravel helps women and friends turn a trip idea into a practical plan."
+      intro="Fariela helps you plan your days, arrival and first steps in a new place, solo or with friends."
     >
       <h2>From inspiration to preparation</h2>
       <p>

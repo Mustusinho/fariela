@@ -1,5 +1,5 @@
 {
-  "name": "femintravel",
+  "name": "fariela",
   "version": "1.0.0",
   "private": true,
   "scripts": {
@@ -15,6 +15,8 @@
     "check:preview": "node scripts/check-preview.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "5.3.2",
+    "@fontsource-variable/plus-jakarta-sans": "5.3.1",
     "@hookform/resolvers": "^5.1.1",
     "@radix-ui/react-accordion": "^1.2.11",
     "@radix-ui/react-alert-dialog": "^1.1.14",

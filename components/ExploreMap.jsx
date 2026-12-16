@@ -9,28 +9,41 @@ const styles = {
 }
 
 const ExploreMap = forwardRef(function ExploreMap(
-  { destinations, selectedDestination, showMarkers, onPointClick, onDestinationClick, onReady },
+  {
+    view,
+    initialCenter,
+    destinations,
+    selectedDestination,
+    showMarkers,
+    onPointClick,
+    onDestinationClick,
+    onReady,
+    onFailure
+  },
   ref
 ) {
   const containerRef = useRef(null)
   const mapRef = useRef(null)
   const mapboxRef = useRef(null)
-  const callbacksRef = useRef({ onPointClick, onDestinationClick, onReady })
+  const callbacksRef = useRef({ onPointClick, onDestinationClick, onReady, onFailure })
   const markersRef = useRef([])
-  const [view, setView] = useState('satellite')
-  const [error, setError] = useState('')
+  const start = useRef({ view, initialCenter })
+
   const [ready, setReady] = useState(false)
   const token = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || ''
 
-  callbacksRef.current = { onPointClick, onDestinationClick, onReady }
+  callbacksRef.current = { onPointClick, onDestinationClick, onReady, onFailure }
 
   useImperativeHandle(
     ref,
     () => ({
+      center() {
+        return mapRef.current?.getCenter().wrap()
+      },
       flyTo(lat, lng, { reducedMotion = false, zoom = 8 } = {}) {
         mapRef.current?.flyTo({
           center: [lng, lat],
-          zoom,
+          zoom: Math.max(mapRef.current.getZoom(), zoom),
           duration: reducedMotion ? 0 : 1400,
           essential: false
         })
@@ -43,22 +56,28 @@ const ExploreMap = forwardRef(function ExploreMap(
     if (!containerRef.current || !token.startsWith('pk.')) return
     let active = true
     let map
+    const fail = () => {
+      if (active) callbacksRef.current.onFailure()
+    }
+    const timer = setTimeout(fail, 18000)
+    const resize = new ResizeObserver(() => map?.resize())
+    resize.observe(containerRef.current)
 
     import('mapbox-gl/esm')
       .then((mapboxgl) => {
         if (!active) return
         if (!mapboxgl.supported()) {
-          setError('This browser cannot display the interactive map.')
+          fail()
           return
         }
         mapboxRef.current = mapboxgl
         map = new mapboxgl.Map({
           accessToken: token,
           container: containerRef.current,
-          style: styles.satellite,
+          style: styles[start.current.view],
           projection: 'globe',
-          center: [10, 20],
-          zoom: 1.65,
+          center: [start.current.initialCenter.lng, start.current.initialCenter.lat],
+          zoom: start.current.view === 'streets' ? 11 : 3,
           minZoom: 0.7,
           maxZoom: 20,
           attributionControl: true
@@ -68,27 +87,25 @@ const ExploreMap = forwardRef(function ExploreMap(
         map.on('style.load', () => map.setProjection('globe'))
         map.on('load', () => {
           if (!active) return
+          clearTimeout(timer)
           setReady(true)
           callbacksRef.current.onReady()
         })
         map.on('error', (event) => {
           const status = event.error?.status
           if (status === 401 || status === 403) {
-            setError(
-              'The map token cannot load this site. Check its allowed URLs and styles:read scope.'
-            )
+            fail()
           }
         })
         map.on('click', (event) => {
-          callbacksRef.current.onPointClick({ lat: event.lngLat.lat, lng: event.lngLat.lng })
+          callbacksRef.current.onPointClick({ lat: event.lngLat.lat, lng: event.lngLat.wrap().lng })
         })
       })
-      .catch(() => {
-        if (active)
-          setError('The map could not load. Please try another browser or refresh the page.')
-      })
+      .catch(fail)
 
     return () => {
+      clearTimeout(timer)
+      resize.disconnect()
       active = false
       map?.remove()
       mapRef.current = null
@@ -105,7 +122,10 @@ const ExploreMap = forwardRef(function ExploreMap(
 
     const addMarker = (destination, selected) => {
       if (!Number.isFinite(destination.lat) || !Number.isFinite(destination.lng)) return
-      const marker = new mapboxgl.Marker({ color: selected ? '#983d68' : '#f3a7bf' })
+      const marker = new mapboxgl.Marker({
+        color: selected ? '#1748e8' : '#ffd75d',
+        scale: selected ? 1 : 0.65
+      })
         .setLngLat([destination.lng, destination.lat])
         .addTo(map)
       const element = marker.getElement()
@@ -126,7 +146,10 @@ const ExploreMap = forwardRef(function ExploreMap(
       markersRef.current.push(marker)
     }
 
-    if (showMarkers) destinations.forEach((destination) => addMarker(destination, false))
+    if (showMarkers)
+      destinations
+        .filter((d) => d.slug !== selectedDestination?.slug)
+        .forEach((destination) => addMarker(destination, false))
     if (selectedDestination) addMarker(selectedDestination, true)
     return () => {
       markersRef.current.forEach((marker) => marker.remove())
@@ -134,55 +157,28 @@ const ExploreMap = forwardRef(function ExploreMap(
     }
   }, [destinations, selectedDestination, showMarkers, ready])
 
-  const changeView = (nextView) => {
-    if (view === nextView || !mapRef.current) return
-    setView(nextView)
-    mapRef.current.setStyle(styles[nextView])
-  }
+  useEffect(() => {
+    const map = mapRef.current
+    if (!ready || !map || view === start.current.view) return
+    start.current.view = view
+    map.setStyle(styles[view])
+    if (view === 'streets' && map.getZoom() < 10)
+      map.easeTo({
+        zoom: 11,
+        duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 650
+      })
+  }, [view, ready])
 
   return (
     <div className="absolute inset-0">
       <div ref={containerRef} className="h-full w-full" aria-label="Interactive travel globe" />
-      {!ready && !error && (
+      {!ready && (
         <p
           role="status"
           className="absolute bottom-16 left-4 z-30 rounded-xl bg-white px-4 py-2 text-sm"
         >
           Loading the globe…
         </p>
-      )}
-      {error && (
-        <p
-          role="alert"
-          className="absolute bottom-16 left-4 right-4 z-30 max-w-md rounded-xl bg-white px-4 py-2 text-sm"
-        >
-          {error}
-        </p>
-      )}
-      {ready && (
-        <div
-          className="absolute right-4 top-24 z-30 flex gap-1 rounded-full bg-white/95 p-1 shadow-lg"
-          role="group"
-          aria-label="Map view"
-        >
-          {[
-            { id: 'satellite', label: 'Satellite' },
-            { id: 'streets', label: 'Streets' }
-          ].map(({ id, label }) => (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={view === id}
-              onClick={() => changeView(id)}
-              className={
-                'rounded-full px-3 py-1.5 text-xs font-semibold ' +
-                (view === id ? 'bg-[#8e4669] text-white' : 'text-[#35283a]')
-              }
-            >
-              {label}
-            </button>
-          ))}
-        </div>
       )}
     </div>
   )

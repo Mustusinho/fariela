@@ -54,7 +54,7 @@ export default function BlogIndex({ posts }) {
                 <h2 className="text-2xl my-3">{p.title}</h2>
                 <p>{p.excerpt}</p>
                 <p className="text-xs mt-5 text-gray-600">
-                  FeminTravel · Updated{' '}
+                  Fariela · Updated{' '}
                   <time dateTime={p.updatedAt}>
                     {new Date(p.updatedAt).toLocaleDateString('en-GB')}
                   </time>

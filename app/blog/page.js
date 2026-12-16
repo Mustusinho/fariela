@@ -12,7 +12,7 @@ export default function Blog() {
       <p className="eyebrow">Before you go</p>
       <h1>Small details. Better prepared trips.</h1>
       <p className="page-intro">
-        Practical guides from FeminTravel. Start here, then check current information with official
+        Practical guides from Fariela. Start here, then check current information with official
         sources for your trip.
       </p>
       <BlogIndex posts={blogPosts} />

@@ -1,11 +1,7 @@
 import TrustPage from '@/components/layout/TrustPage'
 import { pageMetadata } from '@/lib/metadata'
 import { readConfig } from '@/lib/config.mjs'
-export const metadata = pageMetadata(
-  'Privacy Policy',
-  'What FeminTravel collects and why.',
-  '/privacy'
-)
+export const metadata = pageMetadata('Privacy Policy', 'What Fariela collects and why.', '/privacy')
 export default function Privacy() {
   const c = readConfig()
   return (
@@ -27,6 +23,13 @@ export default function Privacy() {
         stores kit requests, saved trips and optional product events. When email is configured,
         Resend processes email recipients and messages. These services have their own data
         processing policies; actual deployment settings govern provider retention.
+      </p>
+      <h2>Exploring the globe</h2>
+      <p>
+        When you choose satellite or street maps, your browser requests map tiles from Mapbox. If
+        live lookup is available, submitted place names or selected map coordinates may be sent to
+        Mapbox or OpenStreetMap’s Nominatim service. Selecting a point does not require access to
+        your device location.
       </p>
       <h2>Saved trips</h2>
       <p>

@@ -14,7 +14,7 @@ export default function Disclosure() {
         links are ordinary provider searches.
       </p>
       <p>
-        FeminTravel may earn a commission from a qualifying purchase through an affiliate link. In
+        Fariela may earn a commission from a qualifying purchase through an affiliate link. In
         typical partner arrangements this does not add to your price; check the provider’s actual
         terms and quote.
       </p>

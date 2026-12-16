@@ -1,6 +1,6 @@
-# FeminTravel
+# Fariela
 
-A travel planning product for women and friends: guided onboarding, structured itineraries or clearly labelled preparation checklists, arrival planning, practical safety preparation and honest external booking searches. Warm cream, blush, lavender and soft gold styling uses Inter and Playfair Display.
+A travel planning product for solo travelers and groups: guided onboarding, structured itineraries or clearly labelled preparation checklists, arrival planning, practical safety preparation and honest external booking searches. Cobalt, navy, sun yellow and cool white pair with Plus Jakarta Sans and Inter.
 
 ## Working branch and recovery
 
@@ -24,7 +24,7 @@ Open http://localhost:3000. With no credentials the site remains navigable, cura
 - `/`: product overview, planner CTA, destination previews, methodology, general kit and guides.
 - `/plan`: four-step planner, validated results, current-tab draft recovery, print/PDF, optional durable save/share/email.
 - `/trips/[token]`: opaque, expiring recovery link; noindex/no-referrer.
-- `/globe`: existing Three.js globe, submitted place search, selected planning panel, city/region distinction, mobile sheet and accessible destination buttons.
+- `/globe`: NASA Earth with optional Mapbox satellite and street views, submitted place search, selected planning panel, city/region distinction, mobile sheet and accessible destination buttons.
 - `/destinations`: six substantial curated pages for Tokyo, Paris, Rome, Lisbon, Barcelona and Reykjavik.
 - `/blog`: three attributed articles with dates, valid slugs and real 404 behavior.
 - `/free-kit`: general packing, arrival, budget, documents and emergency-preparation checklists.
@@ -108,7 +108,7 @@ yarn playwright install chromium
 # Start a production build on a separate port before browser checks.
 yarn start --hostname 127.0.0.1 --port 3001
 # In another terminal:
-$env:QA_BASE_URL='http://127.0.0.1:3001'
+$env:QA_BASE_URL='http://localhost:3001'
 yarn test:e2e
 ```
 
@@ -124,6 +124,8 @@ For UI/checklist QA before live services are configured, add `FEMINTRAVEL_PREVIE
 
 Legacy Vercel variable names need deliberate migration: this implementation uses server-only `SUPABASE_URL` instead of `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_APP_URL` instead of `NEXT_PUBLIC_BASE_URL`, and `OPENAI_TRAVEL_MODEL` instead of `AI_MODEL`. Set `RATE_LIMIT_SALT` and a verified `NEXT_PUBLIC_CONTACT_EMAIL`; never infer a public contact from private notification/admin addresses. Old variables can stay in place during review but are not aliases for the new configuration. Do not change production or apply migrations to a shared production database merely to unblock preview QA.
 
-Sitemap, canonical/OG/X metadata and Article schema use the configured application origin. Local/preview pages are noindex; planner/shared-trip routes are excluded from indexing. A branded generated social image and actual favicon are included. The homepage never loads the globe bundle. Earth textures are local 2048px desktop/1024px mobile NASA assets with attribution; animation respects reduced motion.
+Sitemap, canonical/OG/X metadata and Article schema use the configured application origin. Local/preview pages are noindex; planner/shared-trip routes are excluded from indexing. A branded generated social image and actual favicon are included. The homepage loads the interactive globe on the client. The NASA globe uses the local 5400px June texture on supported devices. Set NEXT_PUBLIC_MAPBOX_TOKEN to a site-restricted public pk. token at build time for satellite and street tiles on /globe. This is separate from server geocoding. Without it, visitors can still rotate Earth, choose a featured city and plan by name.
 
 [Production launch checklist](docs/PRODUCTION_LAUNCH_CHECKLIST.md) · [Analytics contract](docs/ANALYTICS.md)
+
+Homepage photography: [Lisbon tram](https://images.unsplash.com/photo-1585208798174-6cedd86e019a) and [Aegean coast](https://images.unsplash.com/photo-1533105079780-92b9be482077) via Unsplash. Crops are served locally.

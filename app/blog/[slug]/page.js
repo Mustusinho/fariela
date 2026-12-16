@@ -27,7 +27,7 @@ export default async function Article({ params }) {
         headline: p.title,
         datePublished: p.publishedAt,
         dateModified: p.updatedAt,
-        author: { '@type': 'Organization', name: 'FeminTravel' },
+        author: { '@type': 'Organization', name: 'Fariela' },
         mainEntityOfPage: new URL(`/blog/${p.slug}`, base).toString()
       }
     : null
@@ -39,7 +39,7 @@ export default async function Article({ params }) {
         </Link>{' '}
         / {p.category}
       </nav>
-      <p className="eyebrow">{p.category} · FeminTravel</p>
+      <p className="eyebrow">{p.category} · Fariela</p>
       <h1>{p.title}</h1>
       <p className="page-intro">{p.excerpt}</p>
       <p className="text-xs text-gray-600 mb-6">

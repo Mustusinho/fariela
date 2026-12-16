@@ -349,3 +349,37 @@ test('saving only exposes a recovery link after durable server confirmation', as
     /\/trips\/[a-f0-9]{64}$/
   )
 })
+
+test('home destination search sends the selected place to the planner', async ({ page }) => {
+  await page.goto('/')
+  await page.getByLabel('Where would you like to go?').fill('São Paulo')
+  await page.getByRole('button', { name: 'Plan my trip', exact: true }).click()
+  await expect(page.getByLabel('Destination', { exact: true })).toHaveValue('São Paulo')
+})
+
+test('an offline pin offers planning by name without making a disabled lookup', async ({
+  page
+}) => {
+  const lookups = []
+  page.on('request', (req) => {
+    if (req.url().includes('/api/geocode/')) lookups.push(req.url())
+  })
+  await page.route('**/api/capabilities', (route) =>
+    route.fulfill({ json: { ai: false, geocoding: false } })
+  )
+  await page.addInitScript(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+      return type.includes('webgl') ? null : getContext.call(this, type, ...args)
+    }
+  })
+  await page.goto('/globe?lat=0&lng=0')
+  await expect(page.getByText(/Pin at 0.00, 0.00/)).toBeVisible()
+  await page.getByLabel('Search city, region or country').fill('Tbilisi')
+  await page.getByRole('button', { name: 'Search places' }).click()
+  await expect(page.getByRole('link', { name: /Plan the place I typed/ })).toHaveAttribute(
+    'href',
+    '/plan?destination=Tbilisi'
+  )
+  expect(lookups).toEqual([])
+})

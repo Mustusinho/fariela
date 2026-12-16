@@ -1,12 +1,14 @@
 'use client'
+import Brand from './Brand'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 const links = [
-  ['Explore Globe', '/globe'],
+  ['Explore', '/globe'],
+  ['Travel kit', '/free-kit'],
   ['Destinations', '/destinations'],
   ['Travel Guides', '/blog'],
-  ['Free Kit', '/free-kit'],
+  ['Plan a trip', '/plan'],
   ['About', '/about'],
   ['Contact', '/contact']
 ]
@@ -17,35 +19,34 @@ export default function Header() {
   useEffect(() => setOpen(false), [path])
   useEffect(() => {
     const onKey = (e) => {
-      if (e.key === 'Escape') {
+      if (open && e.key === 'Escape') {
         setOpen(false)
         button.current?.focus()
       }
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [])
+  }, [open])
   return (
-    <header className="site-header">
+    <header className={path === '/' ? 'site-header home-header' : 'site-header'}>
       <div className="site-nav">
-        <Link href="/" className="brand" aria-label="FeminTravel home">
-          <span aria-hidden="true">✦</span> FeminTravel
-        </Link>
-        <span className="brand-line">Explore with intention</span>
+        <Brand />
         <nav aria-label="Main navigation" className="desktop-nav">
-          {links.slice(0, 4).map(([label, href]) => (
+          {links.slice(0, path === '/' ? 2 : 4).map(([label, href]) => (
             <Link key={href} href={href} aria-current={path === href ? 'page' : undefined}>
               {label}
             </Link>
           ))}
         </nav>
-        <Link
-          href="/plan"
-          className="btn-primary nav-cta"
-          aria-current={path === '/plan' ? 'page' : undefined}
-        >
-          Build my trip →
-        </Link>
+        {path !== '/' && (
+          <Link
+            href="/plan"
+            className="btn-primary nav-cta"
+            aria-current={path === '/plan' ? 'page' : undefined}
+          >
+            Plan a trip
+          </Link>
+        )}
         <button
           ref={button}
           className="menu-toggle"

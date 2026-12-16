@@ -2,34 +2,22 @@ import './globals.css'
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
 import { readConfig } from '@/lib/config.mjs'
-import { Playfair_Display, Inter } from 'next/font/google'
-
-const playfair = Playfair_Display({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
-  variable: '--font-playfair',
-  display: 'swap'
-})
-
-const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-inter',
-  display: 'swap'
-})
+import '@fontsource-variable/plus-jakarta-sans/index.css'
+import '@fontsource-variable/inter/index.css'
 
 const config = readConfig()
 export const metadata = {
   metadataBase: config.appUrl ? new URL(config.appUrl) : undefined,
   title: {
-    default: 'FeminTravel — Thoughtful trips, beautifully planned',
-    template: '%s | FeminTravel'
+    default: 'Fariela — Pick a place. Make it a trip',
+    template: '%s | Fariela'
   },
   description:
-    'AI-powered travel planning for women and friends. Itineraries, arrival preparation and practical safety checklists.',
+    'Travel planning for solo trips and adventures with friends. Itineraries, arrival preparation and practical safety checklists.',
   robots: { index: config.indexable, follow: config.indexable },
   openGraph: {
-    title: 'FeminTravel',
-    description: 'Thoughtful trips, beautifully planned.',
+    title: 'Fariela',
+    description: 'Pick a place. Make it a trip.',
     type: 'website'
   },
   twitter: { card: 'summary_large_image' }
@@ -38,7 +26,7 @@ export const viewport = { width: 'device-width', initialScale: 1 }
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${playfair.variable} ${inter.variable}`}>
+    <html lang="en">
       <body className="antialiased">
         <a href="#main-content" className="skip-link">
           Skip to content
@@ -51,9 +39,9 @@ export default function RootLayout({ children }) {
               __html: JSON.stringify({
                 '@context': 'https://schema.org',
                 '@type': 'WebSite',
-                name: 'FeminTravel',
+                name: 'Fariela',
                 url: config.appUrl,
-                description: 'AI-powered travel planning for women and friends.'
+                description: 'Travel planning for solo trips and adventures with friends.'
               }).replace(/</g, '\\u003c')
             }}
           />

@@ -25,11 +25,14 @@ export async function GET(request, { params }) {
   params = await params
   const route = (params.path || []).join('/')
   try {
-    if (!route || route === 'root') return json({ message: 'FeminTravel API', status: 'healthy' })
+    if (!route || route === 'root') return json({ message: 'Fariela API', status: 'healthy' })
     if (route === 'capabilities') {
       const c = readConfig()
       return json({
         ai: c.ai,
+        geocoding:
+          !c.previewChecklist &&
+          (!c.production || (c.storage && Boolean(process.env.RATE_LIMIT_SALT))),
         save: c.storage,
         email: c.email && Boolean(c.appUrl),
         contactForm: c.email && Boolean(c.contact),
@@ -97,7 +100,7 @@ export async function POST(request, { params }) {
       await loadTrip(b.token)
       await sendEmail({
         to: b.email,
-        subject: 'Your saved FeminTravel trip',
+        subject: 'Your saved Fariela trip',
         text: `Your saved trip: ${readConfig().appUrl}trips/${b.token}\nThe link expires after 30 days. Anyone with it can view the plan. This is a one-time email, not a marketing subscription.`
       })
       return json({ success: true })
@@ -136,7 +139,7 @@ export async function POST(request, { params }) {
           if (readConfig().appUrl) {
             await sendEmail({
               to: b.email,
-              subject: 'Your FeminTravel planning kit',
+              subject: 'Your Fariela planning kit',
               text: `Your general planning kit: ${readConfig().appUrl}free-kit\nThis is a one-time resource email. You have not been subscribed to marketing.`
             })
             emailSent = true
@@ -161,7 +164,7 @@ export async function POST(request, { params }) {
       await sendEmail({
         to: readConfig().contact,
         replyTo: b.email,
-        subject: `FeminTravel: ${b.subject}`,
+        subject: `Fariela: ${b.subject}`,
         text: `From: ${b.name}\n\n${b.message}`
       })
       return json({ success: true })

@@ -1,3 +1,5 @@
+import Image from 'next/image'
+import { Search, ArrowUpRight } from 'lucide-react'
 import Link from 'next/link'
 import { destinations } from '@/lib/destinations'
 import DestinationCard from '@/components/DestinationCard'
@@ -5,7 +7,7 @@ import LeadCapture from '@/components/LeadCapture'
 import HomeGlobe from '@/components/HomeGlobe'
 import { pageMetadata } from '@/lib/metadata'
 export const metadata = pageMetadata(
-  'Thoughtful trips, beautifully planned',
+  'Pick a place. Make it a trip',
   'Choose a destination, build a trip around your own pace, and prepare for your arrival.',
   '/'
 )
@@ -13,56 +15,60 @@ export default function Home() {
   return (
     <main id="main-content">
       <section className="home-hero">
-        <div>
-          <p className="eyebrow">For women and friends, wherever you’re headed</p>
+        <div className="hero-copy">
           <h1>
-            Somewhere in mind?
+            Pick a place.
             <br />
-            <span>Let’s make it a journey.</span>
+            Make it a trip.
           </h1>
-          <p>
-            Start with a place you love, or pick a point on the globe. Shape the days, plan your
-            arrival and take the practical details with you.
-          </p>
+          <p>Explore the globe and build a trip around the places you love.</p>
           <form action="/plan" method="get" className="destination-start">
-            <label htmlFor="home-destination">Where would you like to go?</label>
-            <div className="destination-start-row">
-              <input
-                id="home-destination"
-                name="destination"
-                type="text"
-                maxLength={120}
-                placeholder="A city or place, anywhere in the world"
-                autoComplete="off"
-                required
-              />
-              <button type="submit" className="btn-primary">
-                Plan my trip →
-              </button>
-            </div>
+            <Search aria-hidden="true" />
+            <label htmlFor="home-destination" className="sr-only">
+              Where would you like to go?
+            </label>
+            <input
+              id="home-destination"
+              name="destination"
+              maxLength={120}
+              placeholder="Where to?"
+              required
+              pattern=".*\S.*"
+            />
+            <button type="submit" className="btn-primary">
+              Plan my trip
+            </button>
           </form>
-          <div className="hero-explore">
-            <span>Still deciding?</span>
-            <Link href="/globe" className="btn-secondary">
-              Explore the globe →
-            </Link>
-            <Link href="/free-kit" className="hero-kit-link">
-              Get the free travel kit
-            </Link>
-          </div>
-          <p className="hero-note">
-            Your plan is a starting point. Check current details before booking.
-          </p>
         </div>
-        <div className="hero-editorial">
-          <HomeGlobe />
-        </div>
+        <HomeGlobe />
+      </section>
+      <section className="home-promos" aria-label="Start exploring">
+        <Link className="home-promo discover" href="/destinations">
+          <Image src="/lisbon-tram.jpg" alt="" fill sizes="(max-width: 700px) 100vw, 50vw" />
+          <h2>
+            Discover
+            <br />
+            new places
+          </h2>
+          <p>Find destinations that fit your travel style.</p>
+          <ArrowUpRight aria-hidden="true" />
+        </Link>
+        <Link className="home-promo start" href="/plan">
+          <Image src="/aegean.jpg" alt="" fill sizes="(max-width: 700px) 100vw, 50vw" />
+          <h2>
+            Turn ideas
+            <br />
+            into a trip
+          </h2>
+          <p>Bring your travel plans together in one place.</p>
+          <span>Get started</span>
+        </Link>
       </section>
       <section className="home-section">
         <div className="section-heading">
           <div>
             <p className="eyebrow">From idea to itinerary</p>
-            <h2>A plan that makes sense for you.</h2>
+            <h2>Plan at your own pace.</h2>
           </div>
           <p>
             Choose your dates, companions, pace and interests. Keep the practical details beside the
@@ -79,7 +85,7 @@ export default function Home() {
             [
               '02',
               'Make the days yours',
-              'Build an itinerary when AI is available, or a clearly labelled preparation checklist shaped by your choices.'
+              'Get a day-by-day itinerary with AI, or a personal preparation checklist when AI is off.'
             ],
             [
               '03',
@@ -99,7 +105,7 @@ export default function Home() {
         <div className="section-heading">
           <div>
             <p className="eyebrow">A few places to begin</p>
-            <h2>Find a destination that draws you in.</h2>
+            <h2>Where next?</h2>
           </div>
           <Link href="/destinations" className="underline text-sm">
             All destinations →
@@ -121,7 +127,7 @@ export default function Home() {
               Honest boundaries.
             </h2>
             <Link href="/about" className="underline inline-block mt-5">
-              How FeminTravel works →
+              How Fariela works →
             </Link>
           </div>
           <div>
@@ -167,8 +173,8 @@ export default function Home() {
         </div>
       </section>
       <section className="home-final">
-        <p className="eyebrow">Start with the trip you have in mind</p>
-        <h2>Your next journey, thoughtfully planned.</h2>
+        <p className="eyebrow">Ready to go?</p>
+        <h2>Pick a place. Make it a trip.</h2>
         <Link href="/plan" className="btn-primary inline-block mt-6">
           Plan My Trip
         </Link>

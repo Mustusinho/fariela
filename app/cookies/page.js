@@ -9,7 +9,7 @@ export default function Cookies() {
   return (
     <TrustPage title="Storage & cookies">
       <p>
-        FeminTravel does not load advertising trackers or third-party analytics scripts. No optional
+        Fariela does not load advertising trackers or third-party analytics scripts. No optional
         analytics or marketing cookies are set by this application. We therefore do not display a
         cookie consent banner.
       </p>

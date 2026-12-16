@@ -4,7 +4,7 @@ import { readConfig } from '@/lib/config.mjs'
 import { pageMetadata } from '@/lib/metadata'
 export const metadata = pageMetadata(
   'Contact',
-  'Contact methods available for FeminTravel.',
+  'Contact methods available for Fariela.',
   '/contact'
 )
 export default function Contact() {

@@ -44,8 +44,7 @@ export default function TripResult({
     : ''
   async function share() {
     try {
-      if (navigator.share)
-        await navigator.share({ title: `${input.destination} · FeminTravel`, url })
+      if (navigator.share) await navigator.share({ title: `${input.destination} · Fariela`, url })
       else {
         await navigator.clipboard.writeText(url)
         setStatus('Trip link copied.')
