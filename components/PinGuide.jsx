@@ -83,7 +83,13 @@ export default function PinGuide({ place, brief, onAsk }) {
   return (
     <section className="p-4 bg-blue-50 text-blue-950" aria-label="Place guide">
       <div className="flex items-center justify-between gap-2 text-xs font-semibold">
-        <span>{brief.mode === 'checklist' ? 'Atlas guide' : 'Trip highlights'}</span>
+        <span>
+          {brief.mode === 'checklist'
+            ? 'Atlas guide'
+            : brief.mode === 'ai'
+              ? 'AI insights'
+              : 'Trip highlights'}
+        </span>
         {clock && <span>Local time · {clock}</span>}
       </div>
       <p aria-live="polite" className="my-3 text-sm leading-relaxed">

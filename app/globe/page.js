@@ -145,6 +145,7 @@ function DestinationPanel({
   tripContext,
   onClose,
   onOpenChat,
+  onGenerate,
   isMobile,
   onHeightPxChange,
   onChooseCity
@@ -229,6 +230,13 @@ function DestinationPanel({
   // Brief content — inline JSX (no inner function component, avoids unmount issue)
   const briefContent = brief ? (
     <div className="divide-y divide-gray-50">
+      {onGenerate && brief.mode !== 'ai' && (
+        <div className="p-3">
+          <button className="btn-primary w-full" onClick={onGenerate}>
+            Generate AI insights ✨
+          </button>
+        </div>
+      )}
       <PinGuide place={destination} brief={brief} onAsk={onOpenChat} />
       {timeZone && (
         <div className="px-5 py-3 bg-blue-50 text-sm text-blue-900">
@@ -953,7 +961,7 @@ function GlobePageContent() {
     const name = normalize(d?.name)
     const country = normalize(d?.country)
     if (!name || name === 'finding place…' || name === 'finding place...') return null
-    return `brief:v3:${name}|${country}`
+    return `brief:v4:${name}|${country}|${d.lat}|${d.lng}`
   }
   const getCachedBrief = useCallback((key) => {
     const mem = briefCacheRef.current.get(key)
@@ -1022,7 +1030,7 @@ function GlobePageContent() {
   )
 
   const loadBrief = useCallback(
-    async (destination) => {
+    async (destination, generate = false) => {
       const id = ++briefRequestId.current
       briefAbortRef.current?.abort()
       setBrief(fallbackBrief(destination?.name))
@@ -1037,7 +1045,7 @@ function GlobePageContent() {
         return
       }
       const local = curatedBriefFor(destination)
-      if (!aiAvailable || local) {
+      if (!aiAvailable || !generate) {
         setBrief(local || fallbackBrief(destination?.name))
         setIsLoadingBrief(false)
         return
@@ -1067,10 +1075,14 @@ function GlobePageContent() {
         })
         if (!response.ok) throw new Error('Brief unavailable')
         const data = await response.json()
+        if (data.mode !== 'ai') throw new Error('Brief unavailable')
         setCachedBrief(key, data)
         if (id === briefRequestId.current) setBrief(data)
       } catch {
-        /* The labelled preparation checklist remains visible. */
+        if (id === briefRequestId.current) {
+          setBrief(local || fallbackBrief(destination.name))
+          setLocationMessage('AI insights unavailable. You can still use the place guide.')
+        }
       } finally {
         if (id === briefRequestId.current) setIsLoadingBrief(false)
       }
@@ -1452,6 +1464,16 @@ function GlobePageContent() {
             setBrief(null)
             setPanelHeightPx(0)
           }}
+          onGenerate={
+            aiAvailable &&
+            !selectedDestination.isRemoteArea &&
+            selectedDestination.planningEligible !== false
+              ? () => {
+                  setLocationMessage('')
+                  loadBrief(selectedDestination, true)
+                }
+              : undefined
+          }
           onOpenChat={aiAvailable ? () => setChatOpenTrigger((t) => t + 1) : undefined}
           isMobile={isMobile}
           onHeightPxChange={setPanelHeightPx}

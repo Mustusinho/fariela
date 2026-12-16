@@ -329,3 +329,61 @@ test('concurrent map reservations stop at the daily or monthly ceiling and fail 
   assert.equal(await reserveMap({ rpc: async () => ({ data: true, error: 'offline' }) }), false)
   assert.equal(await reserveMap({ rpc: async () => ({ data: null }) }), false)
 })
+
+test('AI-only preview requires durable counters and leaves other providers disabled', () => {
+  const env = {
+    VERCEL_ENV: 'preview',
+    FEMINTRAVEL_PREVIEW_CHECKLIST: 'true',
+    FARIELA_PREVIEW_AI: 'true',
+    OPENAI_API_KEY: 'test',
+    SUPABASE_URL: 'https://example.test',
+    SUPABASE_SERVICE_ROLE_KEY: 'test',
+    RATE_LIMIT_SALT: 'x'.repeat(32),
+    RESEND_API_KEY: 'test',
+    EMAIL_FROM: 'test'
+  }
+  const c = readConfig(env)
+  assert.equal(c.ai, true)
+  assert.equal(c.storage, false)
+  assert.equal(c.email, false)
+  for (const key of [
+    'RATE_LIMIT_SALT',
+    'SUPABASE_SERVICE_ROLE_KEY',
+    'FARIELA_PREVIEW_AI',
+    'OPENAI_API_KEY'
+  ])
+    assert.equal(readConfig({ ...env, [key]: '' }).ai, false)
+})
+
+test('AI budget fails closed and renews at UTC month boundary', async () => {
+  const { guardedCompletion } = await import('../lib/ai-budget.mjs')
+  const counts = new Map()
+  const calls = []
+  const args = {
+    model: 'gpt-6-luna',
+    messages: [{ role: 'user', content: 'Lisbon' }],
+    tokens: 550,
+    now: new Date('2026-12-31T23:59:59Z'),
+    client: { chat: { completions: { create: (body) => calls.push(body) } } },
+    db: {
+      rpc: async (_, q) => {
+        const count = (counts.get(q.p_key) || 0) + 1
+        counts.set(q.p_key, count)
+        return { data: count <= q.p_limit }
+      }
+    }
+  }
+  await Promise.allSettled(Array.from({ length: 810 }, () => guardedCompletion(args)))
+  assert.equal(calls.length, 800)
+  await guardedCompletion({ ...args, now: new Date('2027-01-01T00:00:00Z') })
+  assert.equal(calls.length, 801)
+  for (const change of [
+    { db: null },
+    { db: { rpc: async () => ({ error: true }) } },
+    { tokens: 5201 },
+    { model: 'other' },
+    { messages: [{ content: '🙂'.repeat(6500) }] }
+  ])
+    await assert.rejects(guardedCompletion({ ...args, now: new Date('2027-01-02'), ...change }))
+  assert.equal(calls.length, 801)
+})

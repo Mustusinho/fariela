@@ -36,7 +36,7 @@ In the existing FeminTravel Vercel project, select **Preview** and restrict each
 | `NEXT_PUBLIC_APP_URL` | Already configured to the actual feature-branch HTTPS preview alias. Use an origin with no path, query or fragment. `NEXT_PUBLIC_BASE_URL` is not an alias. |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Set the real, owned public contact inbox. This enables lead capture when storage is available and is the recipient of contact-form messages. Private `EMAIL_TO`/admin variables are not aliases. |
 | `OPENAI_API_KEY` | Set an owner-approved preview-only OpenAI key. Its presence does not prove project access, quota or successful generation. |
-| `OPENAI_TRAVEL_MODEL` | Optional central model selection; current default is `gpt-4o-mini`. `AI_MODEL` is not an alias. |
+| `OPENAI_TRAVEL_MODEL` | Optional central model selection; current default is `gpt-6-luna`. `AI_MODEL` is not an alias. |
 | `RESEND_API_KEY` | Optional preview-only transactional-email key. If email is unavailable, add an empty branch override to shadow the shared legacy key. |
 | `EMAIL_FROM` | Pair with Resend: use an actually verified sender/domain. If email is unavailable, also add an empty branch override. Leave both email variables empty together. |
 | `MAPBOX_MAPS_ENABLED` | Leave false. Preview uses Earth and the local atlas; Mapbox is production-only and never used for search. |
@@ -70,3 +70,9 @@ Tell the agent when both migrations and branch overrides are complete. Provide o
 - [ ] Update `docs/QA_REPORT.md` with the exact deployment, observed results and remaining blockers. Do not merge or deploy to Production.
 
 Retention cleanup is provided by `public.purge_expired_data()` but is not scheduled by these migrations. Schedule it in the new project's owner dashboard before launch; see `PRODUCTION_LAUNCH_CHECKLIST.md`.
+
+## AI-only preview
+
+With checklist mode on, set FARIELA_PREVIEW_AI=true on this branch only to opt in to live AI and Supabase rate counters. Storage features, email, external geocoding, analytics and Mapbox stay disabled. Set it to false and redeploy to stop new preview calls; previously deployed builds retain their settings.
+
+The only accepted model is gpt-6-luna. The database reserves up to 800 attempts per UTC month across chat, guides and plans per Supabase database. Failures count. Cache hits do not reserve. The estimated $4.16 ceiling uses standard rates and conservative text limits, not an OpenAI account spending cap. Separate databases, old builds, other clients, taxes and price changes are not covered.
