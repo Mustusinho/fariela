@@ -30,6 +30,7 @@ import { trackEvent as recordProductEvent } from '@/lib/events'
 
 import Globe3D, { ZoomControls } from '@/components/Globe3D'
 import { featuredDestinations } from '@/lib/db/data'
+import PinGuide from '@/components/PinGuide'
 import { lookupPin, searchAtlas, locatePin } from '@/lib/atlas.mjs'
 import { distanceKm } from '@/lib/location.mjs'
 
@@ -156,7 +157,8 @@ function DestinationPanel({
     const previous = document.activeElement
     closeRef.current?.focus()
     const key = (e) => {
-      if (e.key === 'Escape') onCloseRef.current()
+      if (e.key === 'Escape' && !document.querySelector('[aria-label="Travel assistant"]'))
+        onCloseRef.current()
     }
     document.addEventListener('keydown', key)
     return () => {
@@ -184,7 +186,7 @@ function DestinationPanel({
   )
 
   useEffect(() => {
-    if (isMobile) setHeightPx(snapPx[0])
+    if (isMobile) setHeightPx(snapPx[1])
   }, [isMobile, snapPx])
 
   useEffect(() => {
@@ -227,6 +229,7 @@ function DestinationPanel({
   // Brief content — inline JSX (no inner function component, avoids unmount issue)
   const briefContent = brief ? (
     <div className="divide-y divide-gray-50">
+      <PinGuide place={destination} brief={brief} onAsk={onOpenChat} />
       {timeZone && (
         <div className="px-5 py-3 bg-blue-50 text-sm text-blue-900">
           <strong>Time zone</strong> · {timeZone.replaceAll('_', ' ')}
@@ -269,9 +272,8 @@ function DestinationPanel({
         </div>
       )}
       {/* Overview */}
-      {brief.overview && (
+      {brief.mode !== 'checklist' && brief.overview && (
         <div className="px-5 py-4">
-          <p className="text-sm text-gray-600 leading-relaxed">{brief.overview}</p>
           {brief.source && (
             <a
               href={brief.source}
@@ -689,7 +691,9 @@ function ChatWidget({ destinationContext, isMobile, panelOpen, panelHeightPx, op
     if (openTrigger > 0) setIsOpen(true)
   }, [openTrigger])
 
-  const quickSuggestions = ['Is it safe?', 'What to pack?', 'Budget tips?', 'Best time?']
+  const quickSuggestions = destinationContext
+    ? ['Plan my first day', 'How do I get there?', 'What’s nearby?']
+    : ['Is it safe?', 'What to pack?', 'Budget tips?', 'Best time?']
 
   const sendMessage = async (text) => {
     if (!text.trim() || isLoading) return
@@ -702,7 +706,18 @@ function ChatWidget({ destinationContext, isMobile, panelOpen, panelHeightPx, op
       const response = await fetch('/api/ai/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: nextMessages.slice(-10), destinationContext })
+        body: JSON.stringify({
+          messages: nextMessages
+            .slice(-10)
+            .map((m) => ({ ...m, content: m.content.slice(0, 2000) })),
+          destinationContext: destinationContext && {
+            name: destinationContext.name,
+            country: destinationContext.country || '',
+            lat: destinationContext.lat,
+            lng: destinationContext.lng,
+            isRemoteArea: !!destinationContext.isRemoteArea
+          }
+        })
       })
       const data = await response.json()
       if (!response.ok) throw new Error(data.error || 'The assistant is unavailable. Please retry.')
@@ -724,11 +739,11 @@ function ChatWidget({ destinationContext, isMobile, panelOpen, panelHeightPx, op
   }
 
   const baseRight = 24
-  const desktopPanelW = 460
+  const desktopPanelW = Math.min(460, Math.max(0, window.innerWidth - 440))
   const dynamicRight = !isMobile && panelOpen ? desktopPanelW + baseRight : baseRight
 
   let dynamicBottom = 24
-  if (isMobile && panelOpen) {
+  if (isMobile && panelOpen && !isOpen) {
     const raw = (panelHeightPx || 0) + 16
     dynamicBottom = clamp(raw, 16, vh - 180)
   }
@@ -756,22 +771,22 @@ function ChatWidget({ destinationContext, isMobile, panelOpen, panelHeightPx, op
           role="region"
           aria-label="Travel assistant"
           style={{ right: dynamicRight, bottom: chatWindowBottom }}
-          className="fixed z-[110] w-[calc(100vw-48px)] max-w-sm bg-white rounded-3xl shadow-2xl max-h-[60vh] flex flex-col overflow-hidden"
+          className="fixed z-[110] w-[calc(100vw-48px)] max-w-sm bg-white rounded-3xl shadow-2xl max-h-[min(540px,calc(100dvh-120px))] flex flex-col overflow-hidden"
         >
-          <div className="bg-gradient-to-r from-primary to-blue-900 p-4">
-            <h3 className="text-lg font-semibold">Travel Assistant</h3>
-            <p className="text-sm text-gray-700">
+          <div className="bg-gradient-to-r from-blue-700 to-blue-900 p-4">
+            <h3 className="text-lg font-semibold !text-white">Travel Assistant</h3>
+            <p className="text-sm text-white">
               {destinationContext?.name
                 ? `Helping with ${destinationContext.displayName || destinationContext.name}`
                 : 'Ask me anything!'}
             </p>
-            <p className="text-xs text-gray-700 mt-2">
+            <p className="text-xs text-white mt-2">
               AI planning assistance. Verify time-sensitive information with official sources.
             </p>
           </div>
 
           <div
-            className="flex-1 overflow-y-auto p-4 space-y-3 min-h-[150px] max-h-[280px] overscroll-contain"
+            className="flex-1 overflow-y-auto p-4 space-y-3 min-h-0 max-h-[280px] overscroll-contain"
             style={{ WebkitOverflowScrolling: 'touch' }}
           >
             {messages.length === 0 && (
@@ -849,7 +864,7 @@ function ChatWidget({ destinationContext, isMobile, panelOpen, panelHeightPx, op
                 aria-label="Ask the travel assistant"
                 maxLength={2000}
                 placeholder="Type your question..."
-                className="flex-1 px-4 py-2 rounded-full border-2 border-gray-200 focus:border-blue-400 focus:outline-none text-sm"
+                className="min-w-0 flex-1 px-4 py-2 rounded-full border-2 border-gray-200 focus:border-blue-400 focus:outline-none text-sm"
               />
               <button
                 type="submit"
@@ -1065,6 +1080,7 @@ function GlobePageContent() {
 
   const selectDestination = useCallback(
     (destination, { track = true } = {}) => {
+      setChatOpenTrigger(0)
       setSelectedDestination(destination)
       loadBrief(destination)
       if (track)
@@ -1444,6 +1460,11 @@ function GlobePageContent() {
 
       {aiAvailable && (
         <ChatWidget
+          key={JSON.stringify([
+            selectedDestination?.lat,
+            selectedDestination?.lng,
+            selectedDestination?.name
+          ])}
           destinationContext={selectedDestination}
           isMobile={isMobile}
           panelOpen={!!selectedDestination}

@@ -204,6 +204,13 @@ test('mobile destination sheet expands, keeps its CTA visible and closes with Es
   const panel = page.getByRole('region', { name: 'Destination planning panel' })
   await expect(panel).toBeVisible()
   await expect(page.getByRole('link', { name: 'Plan this trip', exact: true })).toBeInViewport()
+  await expect
+    .poll(async () => Math.round((await panel.boundingBox()).height))
+    .toBe(Math.round(844 * 0.65))
+  await page.getByRole('button', { name: 'Expand or collapse destination panel' }).click()
+  await expect
+    .poll(async () => Math.round((await panel.boundingBox()).height))
+    .toBe(Math.round(844 * 0.4))
   const before = (await panel.boundingBox()).height
   await page.getByRole('button', { name: 'Expand or collapse destination panel' }).click()
   await expect
@@ -375,6 +382,11 @@ test('offline pins identify cities, keep unknown points and populate the planner
   })
   await page.goto('/globe?lat=29.26&lng=0.24')
   await expect(page.getByRole('heading', { name: 'Timimoun' })).toBeVisible()
+  const guide = page.getByRole('region', { name: 'Place guide' })
+  await guide.getByText('Getting there').click()
+  await expect(guide).toContainText('TMX')
+  await guide.getByText('First day').click()
+  await expect(guide).toContainText('Base yourself in Timimoun')
   await expect(page.getByText('TMX', { exact: true })).toBeVisible()
   await page.getByRole('link', { name: 'Plan this trip' }).click()
   await expect(page.getByLabel('Destination', { exact: true })).toHaveValue('Timimoun')
@@ -424,4 +436,24 @@ test('a direct map request without an origin never gets a token', async ({ reque
   const response = await request.post('/api/maps/start', { headers: { 'X-Fariela-Map': 'start' } })
   expect(response.status()).toBe(403)
   expect(await response.json()).toEqual({ available: false })
+})
+
+test('mobile pin chat carries coordinates and closes without losing the pin', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.route('**/api/capabilities', (r) =>
+    r.fulfill({ json: { ai: true, geocoding: false } })
+  )
+  await page.route('**/api/ai/chat', (r) => r.fulfill({ json: { response: 'Pin received' } }))
+  await page.goto('/globe?lat=0&lng=0')
+  await page.getByRole('button', { name: 'Ask AI about this place' }).click()
+  const question = page.waitForRequest('**/api/ai/chat')
+  await page.getByText('How do I get there?', { exact: true }).click()
+  expect((await question).postDataJSON().destinationContext).toMatchObject({
+    lat: 0,
+    lng: 0,
+    isRemoteArea: true
+  })
+  await expect(page.getByText('Pin received')).toBeInViewport()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('link', { name: 'Plan from this pin' })).toBeInViewport()
 })
