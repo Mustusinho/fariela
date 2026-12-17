@@ -1602,3 +1602,26 @@ button:disabled {
   height: 4px;
   @apply bg-gray-300 rounded-full mx-auto;
 }
+
+.language-select {
+  background: #fff;
+  color: #141d31;
+  font: inherit;
+  font-size: .85rem;
+  padding: .33rem .45rem;
+  border: 1px solid #cdd7e8;
+  border-radius: .55rem;
+  min-height: 36px;
+  max-width: 7rem;
+}
+@media (max-width: 600px) {
+  .site-nav { gap: .45rem; }
+  .language-select { max-width: 6rem; }
+}
+
+@media (min-width: 821px) {
+  .site-nav:has(.language-select) { gap: clamp(.6rem, 2.2vw, 2rem); }
+}
+@media (max-width: 380px) {
+  .site-nav .brand { min-width: 0; }
+}

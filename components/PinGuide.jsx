@@ -1,3 +1,4 @@
+import { useLanguage } from '@/components/layout/LanguageProvider'
 import { useState } from 'react'
 
 function distance(km) {
@@ -19,6 +20,7 @@ function localTime(zone) {
 }
 
 export default function PinGuide({ place, brief, onAsk }) {
+  const { t } = useLanguage()
   const [topic, setTopic] = useState('Start here')
   const { name, country, nearby = [], airports = [], timeZone, isRemoteArea, coordinates } = place
   const city = nearby[0]
@@ -85,12 +87,12 @@ export default function PinGuide({ place, brief, onAsk }) {
       <div className="flex items-center justify-between gap-2 text-xs font-semibold">
         <span>
           {brief.mode === 'checklist'
-            ? 'Atlas guide'
+            ? t('Atlas guide')
             : brief.mode === 'ai'
-              ? 'AI insights'
-              : 'Trip highlights'}
+              ? t('AI insights')
+              : t('Trip highlights')}
         </span>
-        {clock && <span>Local time · {clock}</span>}
+        {clock && <span>{t('Local time')} · {clock}</span>}
       </div>
       <p aria-live="polite" className="my-3 text-sm leading-relaxed">
         {answers[topic] || answers['Start here']}
@@ -107,16 +109,16 @@ export default function PinGuide({ place, brief, onAsk }) {
               (topic === key ? 'bg-blue-700 text-white' : 'bg-white text-blue-800')
             }
           >
-            {key}
+            {t(key)}
           </button>
         ))}
       </div>
       {onAsk ? (
         <button onClick={onAsk} className="mt-3 text-sm font-bold text-blue-800">
-          Ask AI about this place →
+          {t("Ask AI about this place →")}
         </button>
       ) : (
-        <p className="mt-3 text-xs text-gray-600">Choose a topic for saved tips. Live AI is off.</p>
+        <p className="mt-3 text-xs text-gray-600">{t("Choose a topic for saved tips. Live AI is off.")}</p>
       )}
     </section>
   )

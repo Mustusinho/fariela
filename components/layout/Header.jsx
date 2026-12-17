@@ -1,4 +1,5 @@
 'use client'
+import { useLanguage, LanguageSelect } from './LanguageProvider'
 import Brand from './Brand'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -13,6 +14,7 @@ const links = [
   ['Contact', '/contact']
 ]
 export default function Header() {
+  const { t } = useLanguage()
   const [open, setOpen] = useState(false),
     path = usePathname(),
     button = useRef(null)
@@ -31,10 +33,10 @@ export default function Header() {
     <header className={path === '/' ? 'site-header home-header' : 'site-header'}>
       <div className="site-nav">
         <Brand />
-        <nav aria-label="Main navigation" className="desktop-nav">
+        <nav aria-label={t('Main navigation')} className="desktop-nav">
           {links.slice(0, path === '/' ? 2 : 4).map(([label, href]) => (
             <Link key={href} href={href} aria-current={path === href ? 'page' : undefined}>
-              {label}
+              {t(label)}
             </Link>
           ))}
         </nav>
@@ -44,9 +46,10 @@ export default function Header() {
             className="btn-primary nav-cta"
             aria-current={path === '/plan' ? 'page' : undefined}
           >
-            Plan a trip
+            {t('Plan a trip')}
           </Link>
         )}
+        <LanguageSelect />
         <button
           ref={button}
           className="menu-toggle"
@@ -54,14 +57,14 @@ export default function Header() {
           aria-controls="mobile-navigation"
           onClick={() => setOpen(!open)}
         >
-          {open ? 'Close' : 'Menu'}
+          {t(open ? 'Close' : 'Menu')}
         </button>
       </div>
       {open && (
-        <nav id="mobile-navigation" aria-label="Mobile navigation" className="mobile-nav">
+        <nav id="mobile-navigation" aria-label={t('Mobile navigation')} className="mobile-nav">
           {links.map(([label, href]) => (
             <Link key={href} href={href} onClick={() => setOpen(false)}>
-              {label}
+              {t(label)}
             </Link>
           ))}
         </nav>

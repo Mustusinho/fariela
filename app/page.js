@@ -1,3 +1,4 @@
+import { Copy, DestinationInput } from '@/components/layout/LanguageProvider'
 import Image from 'next/image'
 import { Search, ArrowUpRight } from 'lucide-react'
 import Link from 'next/link'
@@ -17,26 +18,19 @@ export default function Home() {
       <section className="home-hero">
         <div className="hero-copy">
           <h1>
-            Pick a place.
+            <Copy>Pick a place.</Copy>
             <br />
-            Make it a trip.
+            <Copy>Make it a trip.</Copy>
           </h1>
-          <p>Explore the globe and build a trip around the places you love.</p>
+          <p><Copy>Explore the globe and build a trip around the places you love.</Copy></p>
           <form action="/plan" method="get" className="destination-start">
             <Search aria-hidden="true" />
             <label htmlFor="home-destination" className="sr-only">
-              Where would you like to go?
+              <Copy>Where would you like to go?</Copy>
             </label>
-            <input
-              id="home-destination"
-              name="destination"
-              maxLength={120}
-              placeholder="Where to?"
-              required
-              pattern=".*\S.*"
-            />
+            <DestinationInput />
             <button type="submit" className="btn-primary">
-              Plan my trip
+              <Copy>Plan my trip</Copy>
             </button>
           </form>
         </div>
@@ -46,29 +40,29 @@ export default function Home() {
         <Link className="home-promo discover" href="/destinations">
           <Image src="/lisbon-tram.jpg" alt="" fill sizes="(max-width: 700px) 100vw, 50vw" />
           <h2>
-            Discover
+            <Copy>Discover</Copy>
             <br />
-            new places
+            <Copy>new places</Copy>
           </h2>
-          <p>Find destinations that fit your travel style.</p>
+          <p><Copy>Find destinations that fit your travel style.</Copy></p>
           <ArrowUpRight aria-hidden="true" />
         </Link>
         <Link className="home-promo start" href="/plan">
           <Image src="/aegean.jpg" alt="" fill sizes="(max-width: 700px) 100vw, 50vw" />
           <h2>
-            Turn ideas
+            <Copy>Turn ideas</Copy>
             <br />
-            into a trip
+            <Copy>into a trip</Copy>
           </h2>
-          <p>Bring your travel plans together in one place.</p>
-          <span>Get started</span>
+          <p><Copy>Bring your travel plans together in one place.</Copy></p>
+          <span><Copy>Get started</Copy></span>
         </Link>
       </section>
       <section className="home-section">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">From idea to itinerary</p>
-            <h2>Plan at your own pace.</h2>
+            <p className="eyebrow"><Copy>From idea to itinerary</Copy></p>
+            <h2><Copy>Plan at your own pace.</Copy></h2>
           </div>
           <p>
             Choose your dates, companions, pace and interests. Keep the practical details beside the
@@ -95,8 +89,8 @@ export default function Home() {
           ].map(([n, title, copy]) => (
             <article key={n}>
               <span>{n}</span>
-              <h3>{title}</h3>
-              <p>{copy}</p>
+              <h3><Copy>{title}</Copy></h3>
+              <p><Copy>{copy}</Copy></p>
             </article>
           ))}
         </div>
@@ -104,11 +98,11 @@ export default function Home() {
       <section className="home-section">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">A few places to begin</p>
-            <h2>Where next?</h2>
+            <p className="eyebrow"><Copy>A few places to begin</Copy></p>
+            <h2><Copy>Where next?</Copy></h2>
           </div>
           <Link href="/destinations" className="underline text-sm">
-            All destinations →
+            <Copy>All destinations →</Copy>
           </Link>
         </div>
         <div className="destination-grid">
@@ -150,8 +144,8 @@ export default function Home() {
               ]
             ].map(([title, copy]) => (
               <article key={title}>
-                <h3>{title}</h3>
-                <p>{copy}</p>
+                <h3><Copy>{title}</Copy></h3>
+                <p><Copy>{copy}</Copy></p>
               </article>
             ))}
           </div>
@@ -163,7 +157,7 @@ export default function Home() {
       <section className="home-section">
         <div className="guide-promo">
           <div>
-            <p className="eyebrow">Travel guides</p>
+            <p className="eyebrow"><Copy>Travel guides</Copy></p>
             <h2>Small details. Better prepared trips.</h2>
             <p>Practical reading on arrival planning, packing and budgets.</p>
           </div>

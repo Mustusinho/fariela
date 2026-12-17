@@ -1,4 +1,5 @@
 import './globals.css'
+import { LanguageProvider, Copy } from '@/components/layout/LanguageProvider'
 import Header from '@/components/layout/Header'
 import Footer from '@/components/layout/Footer'
 import { readConfig } from '@/lib/config.mjs'
@@ -28,8 +29,9 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en">
       <body className="antialiased">
+        <LanguageProvider>
         <a href="#main-content" className="skip-link">
-          Skip to content
+          <Copy>Skip to content</Copy>
         </a>
         <Header />
         {config.appUrl && (
@@ -48,6 +50,7 @@ export default function RootLayout({ children }) {
         )}
         {children}
         <Footer />
+        </LanguageProvider>
       </body>
     </html>
   )

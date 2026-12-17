@@ -1,5 +1,5 @@
 import { featuredDestinations, blogPosts } from '@/lib/db/data'
-import { generateTravelBrief, generateChatResponse, generateTripPlan } from '@/lib/openai'
+import { generateTravelBrief, generateChatResponse, generateTripPlan, generateActivitySuggestions } from '@/lib/openai'
 import { reverseGeocode, forwardGeocode, searchLocations } from '@/lib/geocoding'
 import { mapsAvailable, reserveMap } from '@/lib/map-budget.mjs'
 import { getSupabase } from '@/lib/db/supabase'
@@ -7,6 +7,7 @@ import { readConfig } from '@/lib/config.mjs'
 import {
   leadSchema,
   tripSchema,
+  activityRequestSchema,
   reverseSchema,
   forwardSchema,
   aiBriefSchema,
@@ -86,7 +87,7 @@ export async function POST(request, { params }) {
         await rateLimit(request, 'ai', 12)
         await rateLimit(request, 'ai_total', 200, 3600, true)
       }
-      return json(await generateTravelBrief(b.placeName, b.country, b.lat, b.lng))
+      return json(await generateTravelBrief(b.placeName, b.country, b.lat, b.lng, b.locale))
     }
     if (route === 'ai/chat') {
       const b = await readBody(request, chatSchema)
@@ -94,7 +95,7 @@ export async function POST(request, { params }) {
         await rateLimit(request, 'chat', 30)
         await rateLimit(request, 'ai_total', 200, 3600, true)
       }
-      return json({ response: await generateChatResponse(b.messages, b.destinationContext) })
+      return json({ response: await generateChatResponse(b.messages, b.destinationContext, b.locale) })
     }
     if (route === 'trips/generate') {
       const b = await readBody(request, tripSchema)
@@ -104,6 +105,14 @@ export async function POST(request, { params }) {
         await rateLimit(request, 'ai_total', 200, 3600, true)
       }
       return json(await generateTripPlan(b))
+    }
+    if (route === 'trips/activities') {
+      const b = await readBody(request, activityRequestSchema)
+      if (readConfig().ai) {
+        await rateLimit(request, 'trip_activities', 6)
+        await rateLimit(request, 'ai_total', 200, 3600, true)
+      }
+      return json(await generateActivitySuggestions(b))
     }
     if (route === 'trips/save') {
       const b = await readBody(request, saveSchema)

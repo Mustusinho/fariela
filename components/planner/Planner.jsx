@@ -1,4 +1,5 @@
 'use client'
+import { useLanguage } from '@/components/layout/LanguageProvider'
 import { useEffect, useRef, useState } from 'react'
 import { tripSchema, planSchema } from '@/lib/validation.mjs'
 import { trackEvent } from '@/lib/events'
@@ -38,9 +39,10 @@ const safety = [
   'Allow extra rest time'
 ]
 function Choice({ label, name, value, options, onChange }) {
+  const { t } = useLanguage()
   return (
     <label className="field-label">
-      {label}
+      {t(label)}
       <select
         className="input-femin"
         name={name}
@@ -49,7 +51,7 @@ function Choice({ label, name, value, options, onChange }) {
       >
         {options.map(([v, l]) => (
           <option key={v} value={v}>
-            {l}
+            {t(l)}
           </option>
         ))}
       </select>
@@ -57,6 +59,7 @@ function Choice({ label, name, value, options, onChange }) {
   )
 }
 export default function Planner({ initialDestination, initialCountry = '' }) {
+  const { locale, t } = useLanguage()
   const [input, setInput] = useState({
       ...defaults,
       destination: initialDestination,
@@ -147,7 +150,7 @@ export default function Planner({ initialDestination, initialCountry = '' }) {
       const r = await fetch('/api/trips/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(parsed.data)
+        body: JSON.stringify({ ...parsed.data, locale })
       })
       const data = await r.json()
       if (!r.ok) throw new Error(data.error)
@@ -179,7 +182,7 @@ export default function Planner({ initialDestination, initialCountry = '' }) {
     return (
       <>
         <h1 ref={heading} tabIndex={-1}>
-          Your {input.destination} trip
+          {t('Your {place} trip', { place: input.destination })}
         </h1>
         <TripResult plan={result.plan} input={input} mode={result.mode} capabilities={cap} />
         <div className="flex gap-4 flex-wrap mt-8">
@@ -190,10 +193,10 @@ export default function Planner({ initialDestination, initialCountry = '' }) {
               setStep(3)
             }}
           >
-            Edit your choices
+            {t("Edit your choices")}
           </button>
           <button className="underline text-sm" onClick={clear}>
-            Clear draft
+            {t("Clear draft")}
           </button>
         </div>
       </>
@@ -201,14 +204,14 @@ export default function Planner({ initialDestination, initialCountry = '' }) {
   return (
     <div className="planner-layout">
       <aside className="planner-aside">
-        <p className="eyebrow">Your trip, your priorities</p>
-        <h1>Make room for the journey.</h1>
+        <p className="eyebrow">{t("Your trip, your priorities")}</p>
+        <h1>{t("Make room for the journey.")}</h1>
         <p className="page-intro">
           Tell us a little about the trip you have in mind. We’ll bring the days, arrival
           arrangements and practical preparation together.
         </p>
         <div className="planner-note">
-          <strong>Thoughtful planning, honest limits</strong>
+          <strong>{t("Thoughtful planning, honest limits")}</strong>
           <p>
             {cap.ai
               ? 'AI suggestions need your review.'
@@ -219,45 +222,45 @@ export default function Planner({ initialDestination, initialCountry = '' }) {
         <p className="text-xs text-gray-600 mt-6">
           Your draft stays on this browser tab. Passport notes are excluded from the stored draft.{' '}
           <button className="underline" onClick={clear}>
-            Clear draft
+            {t("Clear draft")}
           </button>
         </p>
       </aside>
       <section className="planner-card">
-        <ol aria-label="Planning progress" className="step-progress">
+        <ol aria-label={t("Planning progress")} className="step-progress">
           {steps.map((label, i) => (
             <li key={label} aria-current={step === i ? 'step' : undefined}>
               <span>{i + 1}</span>
-              <small>{label}</small>
+              <small>{t(label)}</small>
             </li>
           ))}
         </ol>
         <progress
           value={step + 1}
           max={4}
-          aria-label={`Step ${step + 1} of 4`}
+          aria-label={t('Step {n} of 4', { n: step + 1 })}
           className="planner-progress"
         />
         <h2 ref={heading} tabIndex={-1}>
-          {steps[step]}
+          {t(steps[step])}
         </h2>
         <form onSubmit={generate}>
           {step === 0 && (
             <div className="space-y-5">
               <label className="field-label">
-                Destination
+                {t("Destination")}
                 <input
                   className="input-femin"
                   value={input.destination}
                   onChange={(e) => update('destination', e.target.value)}
                   maxLength={120}
                   autoComplete="off"
-                  placeholder="City or region, e.g. Lisbon"
+                  placeholder={t("City or region, e.g. Lisbon")}
                   required
                 />
               </label>
               <label className="field-label">
-                Country (optional)
+                {t("Country (optional)")}
                 <input
                   className="input-femin"
                   value={input.country}
@@ -271,11 +274,11 @@ export default function Planner({ initialDestination, initialCountry = '' }) {
                   checked={input.flexible}
                   onChange={(e) => update('flexible', e.target.checked)}
                 />{' '}
-                My dates are flexible
+                {t('My dates are flexible')}
               </label>
               {input.flexible ? (
                 <label className="field-label">
-                  Trip length (1–14 days)
+                  {t("Trip length (1–14 days)")}
                   <input
                     className="input-femin"
                     type="number"
@@ -288,7 +291,7 @@ export default function Planner({ initialDestination, initialCountry = '' }) {
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <label className="field-label">
-                    Arrival date
+                    {t("Arrival date")}
                     <input
                       className="input-femin"
                       type="date"
@@ -297,7 +300,7 @@ export default function Planner({ initialDestination, initialCountry = '' }) {
                     />
                   </label>
                   <label className="field-label">
-                    Departure date
+                    {t("Departure date")}
                     <input
                       className="input-femin"
                       type="date"
@@ -316,31 +319,31 @@ export default function Planner({ initialDestination, initialCountry = '' }) {
           {step === 1 && (
             <div className="grid sm:grid-cols-2 gap-5">
               <Choice
-                label="Travel companions"
+                label={t("Travel companions")}
                 value={input.companions}
                 options={['solo', 'friends', 'couple', 'family'].map((x) => [x, x])}
                 onChange={(v) => update('companions', v)}
               />
               <Choice
-                label="Budget level"
+                label={t("Budget level")}
                 value={input.budget}
                 options={['budget', 'comfortable', 'luxury'].map((x) => [x, x])}
                 onChange={(v) => update('budget', v)}
               />
               <Choice
-                label="Travel style"
+                label={t("Travel style")}
                 value={input.style}
                 options={['mixed', 'culture', 'relaxation', 'adventure'].map((x) => [x, x])}
                 onChange={(v) => update('style', v)}
               />
               <Choice
-                label="Pace"
+                label={t("Pace")}
                 value={input.pace}
                 options={['slow', 'balanced', 'active'].map((x) => [x, x])}
                 onChange={(v) => update('pace', v)}
               />
               <Choice
-                label="Accommodation preference"
+                label={t("Accommodation preference")}
                 value={input.accommodation}
                 options={['flexible', 'hotel', 'hostel', 'apartment'].map((x) => [x, x])}
                 onChange={(v) => update('accommodation', v)}
@@ -350,7 +353,7 @@ export default function Planner({ initialDestination, initialCountry = '' }) {
           {step === 2 && (
             <div className="space-y-6">
               <fieldset>
-                <legend className="field-label mb-3">Interests (optional)</legend>
+                <legend className="field-label mb-3">{t("Interests (optional)")}</legend>
                 <div className="choice-grid">
                   {interests.map((v) => (
                     <label key={v} className="choice-chip">
@@ -359,14 +362,14 @@ export default function Planner({ initialDestination, initialCountry = '' }) {
                         checked={input.interests.includes(v)}
                         onChange={() => toggle('interests', v)}
                       />
-                      {v}
+                      {t(v)}
                     </label>
                   ))}
                 </div>
               </fieldset>
               <fieldset>
                 <legend className="field-label mb-3">
-                  Practical safety preferences (optional)
+                  {t("Practical safety preferences (optional)")}
                 </legend>
                 <div className="space-y-3">
                   {safety.map((v) => (
@@ -376,13 +379,13 @@ export default function Planner({ initialDestination, initialCountry = '' }) {
                         checked={input.safety.includes(v)}
                         onChange={() => toggle('safety', v)}
                       />
-                      {v}
+                      {t(v)}
                     </label>
                   ))}
                 </div>
               </fieldset>
               <label className="field-label">
-                Passport or visa planning constraints (optional)
+                {t("Passport or visa planning constraints (optional)")}
                 <textarea
                   className="input-femin"
                   rows={3}
@@ -407,16 +410,16 @@ export default function Planner({ initialDestination, initialCountry = '' }) {
                   [
                     'Dates',
                     input.flexible
-                      ? `${input.days} days, flexible`
+                      ? t('{n} days, flexible', { n: input.days })
                       : `${input.startDate} to ${input.endDate}`
                   ],
-                  ['Travel', `${input.companions} · ${input.budget} · ${input.pace}`],
-                  ['Interests', input.interests.join(', ') || input.style],
-                  ['Accommodation', input.accommodation],
-                  ['Planning priorities', input.safety.join(', ') || 'General preparation']
+                  ['Travel', [input.companions, input.budget, input.pace].map((item) => t(item)).join(' · ')],
+                  ['Interests', input.interests.map((item) => t(item)).join(', ') || t(input.style)],
+                  ['Accommodation', t(input.accommodation)],
+                  ['Planning priorities', input.safety.map((item) => t(item)).join(', ') || t('General preparation')]
                 ].map(([label, value]) => (
                   <div key={label}>
-                    <dt>{label}</dt>
+                    <dt>{t(label)}</dt>
                     <dd>{value}</dd>
                   </div>
                 ))}
@@ -441,7 +444,7 @@ export default function Planner({ initialDestination, initialCountry = '' }) {
                 disabled={busy}
                 onClick={() => setStep(step - 1)}
               >
-                Back
+                {t("Back")}
               </button>
             )}
             {step < 3 ? (
@@ -453,15 +456,15 @@ export default function Planner({ initialDestination, initialCountry = '' }) {
                   next()
                 }}
               >
-                Continue
+                {t("Continue")}
               </button>
             ) : (
               <button type="submit" className="btn-primary" disabled={busy}>
                 {busy
-                  ? 'Creating your plan…'
+                  ? t('Creating your plan…')
                   : cap.ai
-                    ? 'Create my itinerary'
-                    : 'Create my planning checklist'}
+                    ? t('Create my itinerary')
+                    : t('Create my planning checklist')}
               </button>
             )}
           </div>

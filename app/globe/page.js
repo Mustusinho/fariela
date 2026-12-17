@@ -30,6 +30,7 @@ import { trackEvent as recordProductEvent } from '@/lib/events'
 
 import Globe3D, { ZoomControls } from '@/components/Globe3D'
 import { featuredDestinations } from '@/lib/db/data'
+import { useLanguage } from '@/components/layout/LanguageProvider'
 import PinGuide from '@/components/PinGuide'
 import { lookupPin, searchAtlas, locatePin } from '@/lib/atlas.mjs'
 import { distanceKm } from '@/lib/location.mjs'
@@ -150,6 +151,7 @@ function DestinationPanel({
   onHeightPxChange,
   onChooseCity
 }) {
+  const { t } = useLanguage()
   const [vh, setVh] = useState(800)
   const closeRef = useRef(null)
   const onCloseRef = useRef(onClose)
@@ -158,7 +160,7 @@ function DestinationPanel({
     const previous = document.activeElement
     closeRef.current?.focus()
     const key = (e) => {
-      if (e.key === 'Escape' && !document.querySelector('[aria-label="Travel assistant"]'))
+      if (e.key === 'Escape' && !document.querySelector('[data-travel-assistant]'))
         onCloseRef.current()
     }
     document.addEventListener('keydown', key)
@@ -203,12 +205,12 @@ function DestinationPanel({
   if (country) params.set('country', country)
   const planLink = (
     <Link href={'/plan?' + params} className="btn-primary block text-center">
-      {isRemoteArea && coordinates ? 'Plan from this pin' : 'Plan this trip'}
+      {t(isRemoteArea && coordinates ? 'Plan from this pin' : 'Plan this trip')}
     </Link>
   )
   const note =
     isRemoteArea && coordinates
-      ? 'No city confirmed. Keep the pin or choose a base below.'
+      ? t('No city confirmed. Keep the pin or choose a base below.')
       : coordinates
         ? 'Pin at ' +
           coordinates +
@@ -217,7 +219,7 @@ function DestinationPanel({
               (destination.km < 1 ? 'Under 1' : Math.round(destination.km)) +
               ' km from the centre'
             : '')
-        : 'Check current details before booking.'
+        : t('Check current details before booking.')
 
   const tripContextLine = [
     tripContext?.style && STYLE_LABEL[tripContext.style],
@@ -233,7 +235,7 @@ function DestinationPanel({
       {onGenerate && brief.mode !== 'ai' && (
         <div className="p-3">
           <button className="btn-primary w-full" onClick={onGenerate}>
-            Generate AI insights ✨
+            {t("Generate AI insights ✨")}
           </button>
         </div>
       )}
@@ -245,7 +247,7 @@ function DestinationPanel({
       )}
       {destination.airports?.length > 0 && (
         <div className="px-5 py-4">
-          <SectionLabel icon={Plane} label="Airports to check" />
+          <SectionLabel icon={Plane} label={t("Airports to check")} />
           {destination.airports.map((airport) => (
             <p key={airport.iata} className="text-sm mb-1">
               <strong>{airport.iata}</strong> · {airport.name} ·{' '}
@@ -259,7 +261,7 @@ function DestinationPanel({
       )}
       {nearby?.length > 0 && (
         <div className="px-5 py-4">
-          <SectionLabel icon={MapPin} label="Other places to explore" />
+          <SectionLabel icon={MapPin} label={t("Other places to explore")} />
           <p className="text-xs text-gray-600 mb-2">Straight-line distance from your pin</p>
           {nearby.map((city) => (
             <button
@@ -304,7 +306,7 @@ function DestinationPanel({
       {/* Safety */}
       {brief.safety_tips?.length > 0 && (
         <div className="px-5 py-4">
-          <SectionLabel icon={Shield} label="Arrival & practical checks" color="text-blue-400" />
+          <SectionLabel icon={Shield} label={t("Arrival & practical checks")} color="text-blue-400" />
           <ul className="space-y-2">
             {brief.safety_tips.map((tip, i) => (
               <li key={i} className="flex items-start gap-2.5 bg-blue-50 rounded-xl px-3 py-2.5">
@@ -336,7 +338,7 @@ function DestinationPanel({
       {/* Where to stay */}
       {brief.neighborhoods_to_stay?.length > 0 && (
         <div className="px-5 py-4">
-          <SectionLabel icon={MapPin} label="Where to stay" color="text-sky-400" />
+          <SectionLabel icon={MapPin} label={t("Where to stay")} color="text-sky-400" />
           <ul className="space-y-2">
             {brief.neighborhoods_to_stay.map((n, i) => (
               <li key={i} className="flex items-start gap-2.5 bg-sky-50 rounded-xl px-3 py-2.5">
@@ -477,12 +479,12 @@ function DestinationPanel({
             ref={closeRef}
             onClick={onClose}
             className="absolute top-4 right-4 w-8 h-8 bg-white/25 rounded-full flex items-center justify-center hover:bg-white/40 transition-colors"
-            aria-label="Close panel"
+            aria-label={t("Close panel")}
           >
             <X className="w-5 h-5 text-white" />
           </button>
           <p className="text-white text-xs font-semibold uppercase tracking-wider mb-2">
-            Travel planning notes
+            {t("Travel planning notes")}
           </p>
           {isLoading ? (
             <div className="animate-pulse">
@@ -527,7 +529,7 @@ function DestinationPanel({
               className="mt-3 w-full flex items-center justify-center gap-2 text-sm text-blue-600 hover:text-blue-700 font-medium transition-colors"
             >
               <MessageCircle className="w-4 h-4" />
-              Ask AI about {displayName}
+              {t('Ask AI about {place}', { place: displayName })}
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           )}
@@ -598,7 +600,7 @@ function DestinationPanel({
         ref={closeRef}
         onClick={onClose}
         className="absolute top-3 right-4 w-9 h-9 bg-gray-100 rounded-full flex items-center justify-center z-10"
-        aria-label="Close panel"
+        aria-label={t("Close panel")}
       >
         <X className="w-5 h-5 text-gray-600" />
       </button>
@@ -606,7 +608,7 @@ function DestinationPanel({
       {/* Header */}
       <div className="px-4 pb-3 flex-shrink-0">
         <p className="text-gray-600 text-xs font-semibold uppercase tracking-wide mb-1">
-          Travel planning notes
+          {t("Travel planning notes")}
         </p>
         {isLoading ? (
           <div className="animate-pulse">
@@ -652,7 +654,7 @@ function DestinationPanel({
             className="mt-2 w-full flex items-center justify-center gap-1.5 text-xs text-blue-600 font-medium"
           >
             <MessageCircle className="w-3.5 h-3.5" />
-            Ask AI about {displayName}
+            {t('Ask AI about {place}', { place: displayName })}
           </button>
         )}
       </div>
@@ -662,6 +664,7 @@ function DestinationPanel({
 
 // ─── Chat Widget ──────────────────────────────────────────────────────────────
 function ChatWidget({ destinationContext, isMobile, panelOpen, panelHeightPx, openTrigger }) {
+  const { t, locale } = useLanguage()
   const [isOpen, setIsOpen] = useState(false)
   const [messages, setMessages] = useState([])
   const [input, setInput] = useState('')
@@ -715,6 +718,7 @@ function ChatWidget({ destinationContext, isMobile, panelOpen, panelHeightPx, op
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          locale,
           messages: nextMessages
             .slice(-10)
             .map((m) => ({ ...m, content: m.content.slice(0, 2000) })),
@@ -764,7 +768,7 @@ function ChatWidget({ destinationContext, isMobile, panelOpen, panelHeightPx, op
         onClick={() => setIsOpen((v) => !v)}
         style={{ right: dynamicRight, bottom: dynamicBottom }}
         className="fixed z-[110] w-14 h-14 bg-gradient-to-r from-primary to-blue-900 rounded-full shadow-lg flex items-center justify-center hover:scale-110 transition-transform"
-        aria-label={isOpen ? 'Close chat' : 'Open chat'}
+        aria-label={t(isOpen ? 'Close chat' : 'Open chat')}
         aria-expanded={isOpen}
       >
         {isOpen ? (
@@ -777,19 +781,20 @@ function ChatWidget({ destinationContext, isMobile, panelOpen, panelHeightPx, op
       {isOpen && (
         <div
           role="region"
-          aria-label="Travel assistant"
+          data-travel-assistant=""
+          aria-label={t("Travel assistant")}
           style={{ right: dynamicRight, bottom: chatWindowBottom }}
           className="fixed z-[110] w-[calc(100vw-48px)] max-w-sm bg-white rounded-3xl shadow-2xl max-h-[min(540px,calc(100dvh-120px))] flex flex-col overflow-hidden"
         >
           <div className="bg-gradient-to-r from-blue-700 to-blue-900 p-4">
-            <h3 className="text-lg font-semibold !text-white">Travel Assistant</h3>
+            <h3 className="text-lg font-semibold !text-white">{t("Travel Assistant")}</h3>
             <p className="text-sm text-white">
               {destinationContext?.name
-                ? `Helping with ${destinationContext.displayName || destinationContext.name}`
-                : 'Ask me anything!'}
+                ? t('Helping with {place}', { place: destinationContext.displayName || destinationContext.name })
+                : t('Ask me anything!')}
             </p>
             <p className="text-xs text-white mt-2">
-              AI planning assistance. Verify time-sensitive information with official sources.
+              {t("AI planning assistance. Verify time-sensitive information with official sources.")}
             </p>
           </div>
 
@@ -801,7 +806,7 @@ function ChatWidget({ destinationContext, isMobile, panelOpen, panelHeightPx, op
               <div className="text-center text-gray-500 py-6">
                 <Sparkles className="w-8 h-8 mx-auto mb-2 text-blue-400" />
                 <p className="text-sm">
-                  Ask about safety, packing, budgets, and best times to visit.
+                  {t("Ask about safety, packing, budgets, and best times to visit.")}
                 </p>
               </div>
             )}
@@ -817,7 +822,7 @@ function ChatWidget({ destinationContext, isMobile, panelOpen, panelHeightPx, op
                       : 'bg-gray-100 text-gray-800 rounded-bl-md'
                   }`}
                 >
-                  {msg.content}
+                  {msg.role === 'assistant' ? t(msg.content) : msg.content}
                 </div>
               </div>
             ))}
@@ -847,10 +852,10 @@ function ChatWidget({ destinationContext, isMobile, panelOpen, panelHeightPx, op
                 <button
                   key={i}
                   disabled={isLoading}
-                  onClick={() => sendMessage(s)}
+                  onClick={() => sendMessage(t(s))}
                   className="text-xs px-3 py-1.5 bg-blue-100 text-blue-600 rounded-full hover:bg-blue-200"
                 >
-                  {s}
+                  {t(s)}
                 </button>
               ))}
             </div>
@@ -869,14 +874,14 @@ function ChatWidget({ destinationContext, isMobile, panelOpen, panelHeightPx, op
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                aria-label="Ask the travel assistant"
+                aria-label={t("Ask the travel assistant")}
                 maxLength={2000}
-                placeholder="Type your question..."
+                placeholder={t("Type your question...")}
                 className="min-w-0 flex-1 px-4 py-2 rounded-full border-2 border-gray-200 focus:border-blue-400 focus:outline-none text-sm"
               />
               <button
                 type="submit"
-                aria-label="Send question"
+                aria-label={t("Send question")}
                 disabled={isLoading || !input.trim()}
                 className="w-10 h-10 bg-primary rounded-full flex items-center justify-center hover:bg-blue-500 disabled:opacity-50"
               >
@@ -892,6 +897,7 @@ function ChatWidget({ destinationContext, isMobile, panelOpen, panelHeightPx, op
 
 // ─── Main content ─────────────────────────────────────────────────────────────
 function GlobePageContent() {
+  const { t, locale } = useLanguage()
   const searchParams = useSearchParams()
 
   const globeRef = useRef(null)
@@ -961,7 +967,7 @@ function GlobePageContent() {
     const name = normalize(d?.name)
     const country = normalize(d?.country)
     if (!name || name === 'finding place…' || name === 'finding place...') return null
-    return `brief:v4:${name}|${country}|${d.lat}|${d.lng}`
+    return `brief:v5:${locale}:${name}|${country}|${d.lat}|${d.lng}`
   }
   const getCachedBrief = useCallback((key) => {
     const mem = briefCacheRef.current.get(key)
@@ -1068,6 +1074,7 @@ function GlobePageContent() {
           signal: controller.signal,
           body: JSON.stringify({
             placeName: destination.name,
+            locale,
             country: destination.country || '',
             lat: destination.lat,
             lng: destination.lng
@@ -1087,7 +1094,7 @@ function GlobePageContent() {
         if (id === briefRequestId.current) setIsLoadingBrief(false)
       }
     },
-    [aiAvailable, getCachedBrief, setCachedBrief]
+    [aiAvailable, getCachedBrief, setCachedBrief, locale]
   )
 
   const selectDestination = useCallback(
@@ -1283,11 +1290,11 @@ function GlobePageContent() {
 
   return (
     <main id="main-content" className={'explorer' + (selectedDestination ? ' has-place' : '')}>
-      <section className="explore-sidebar" aria-label="Find a destination">
-        <h1>Explore the globe</h1>
+      <section className="explore-sidebar" aria-label={t("Find a destination")}>
+        <h1>{t("Explore the globe")}</h1>
         <form onSubmit={handleSearch} className="place-search">
           <input
-            aria-label="Search city, region or country"
+            aria-label={t("Search city, region or country")}
             maxLength={120}
             required
             type="search"
@@ -1296,14 +1303,14 @@ function GlobePageContent() {
               cancelLookup()
               setSearchQuery(e.target.value)
             }}
-            placeholder="City, region or country"
+            placeholder={t("City, region or country")}
           />
-          <button type="submit" disabled={searching} aria-label="Search places">
+          <button type="submit" disabled={searching} aria-label={t("Search places")}>
             <Search size={20} aria-hidden="true" />
           </button>
         </form>
         {searchResults.length > 0 && (
-          <ul className="place-results" aria-label="Place search results">
+          <ul className="place-results" aria-label={t("Place search results")}>
             {searchResults.map((result, i) => (
               <li key={i}>
                 <button onClick={() => chooseSearchResult(result)}>
@@ -1316,20 +1323,20 @@ function GlobePageContent() {
         )}
         <div role="status" className="place-status">
           {searching
-            ? 'Searching…'
-            : searchError ||
-              locationMessage ||
+            ? t('Searching…')
+            : t(searchError) ||
+              t(locationMessage) ||
               (blocked
-                ? 'Choose a city below or search by name.'
-                : 'Drag to spin. Zoom in and tap a place to explore.')}
+                ? t('Choose a city below or search by name.')
+                : t('Drag to spin. Zoom in and tap a place to explore.'))}
           {searchError && searchQuery.trim() && (
             <Link href={'/plan?destination=' + encodeURIComponent(searchQuery.trim())}>
-              Plan the place I typed →
+              {t("Plan the place I typed →")}
             </Link>
           )}
         </div>
         <div className="featured-heading">
-          <h2>Featured places</h2>
+          <h2>{t("Featured places")}</h2>
           {!blocked && (
             <label>
               <input
@@ -1337,7 +1344,7 @@ function GlobePageContent() {
                 checked={showMarkers}
                 onChange={(e) => setShowMarkers(e.target.checked)}
               />{' '}
-              Markers
+              {t('Markers')}
             </label>
           )}
         </div>
@@ -1375,7 +1382,7 @@ function GlobePageContent() {
                 aria-pressed={view === mode}
                 onClick={() => changeView(mode)}
               >
-                {mode[0].toUpperCase() + mode.slice(1)}
+                {t(mode[0].toUpperCase() + mode.slice(1))}
               </button>
             ))}
           </div>
@@ -1409,7 +1416,7 @@ function GlobePageContent() {
               className="explore-earth"
               onGlobeReady={sceneReady}
               onBlocked={markBlocked}
-              fallback={<div className="earth-fallback">Explore by name</div>}
+              fallback={<div className="earth-fallback">{t("Explore by name")}</div>}
               pointsData={[
                 ...(showMarkers
                   ? featuredDestinations.filter((d) => d.slug !== selectedDestination?.slug)
@@ -1485,7 +1492,8 @@ function GlobePageContent() {
           key={JSON.stringify([
             selectedDestination?.lat,
             selectedDestination?.lng,
-            selectedDestination?.name
+            selectedDestination?.name,
+            locale
           ])}
           destinationContext={selectedDestination}
           isMobile={isMobile}

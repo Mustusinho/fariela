@@ -1,3 +1,4 @@
+import { Copy } from '@/components/layout/LanguageProvider'
 import Brand from './Brand'
 import Link from 'next/link'
 import { socialLinks } from '@/lib/config.mjs'
@@ -12,7 +13,7 @@ export default function Footer() {
           <p>Explore destinations, plan your days and take a checklist with you.</p>
         </div>
         <div>
-          <h2>Plan</h2>
+          <h2><Copy>Plan</Copy></h2>
           {[
             ['Plan a trip', '/plan'],
             ['Explore destinations', '/destinations'],
@@ -21,14 +22,14 @@ export default function Footer() {
             ['Travel guides', '/blog']
           ].map(([label, href]) => (
             <Link key={href} href={href}>
-              {label}
+              <Copy>{label}</Copy>
             </Link>
           ))}
         </div>
         <div>
-          <h2>Company</h2>
-          <Link href="/about">About</Link>
-          <Link href="/contact">Contact</Link>
+          <h2><Copy>Company</Copy></h2>
+          <Link href="/about"><Copy>About</Copy></Link>
+          <Link href="/contact"><Copy>Contact</Copy></Link>
           {socials.length > 0 && (
             <>
               <h2 className="mt-6">Follow Fariela</h2>
@@ -56,7 +57,7 @@ export default function Footer() {
             ['Accessibility', '/accessibility']
           ].map(([label, href]) => (
             <Link key={href} href={href}>
-              {label}
+              <Copy>{label}</Copy>
             </Link>
           ))}
         </div>

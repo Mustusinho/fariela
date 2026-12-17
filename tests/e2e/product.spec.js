@@ -457,3 +457,35 @@ test('mobile pin chat carries coordinates and closes without losing the pin', as
   await page.keyboard.press('Escape')
   await expect(page.getByRole('link', { name: 'Plan from this pin' })).toBeInViewport()
 })
+
+test('language choice survives reload and applies to the planner', async ({ page }) => {
+  await page.goto('/plan?destination=Lisbon')
+  await page.getByLabel('Language', { exact: true }).selectOption('es')
+  await expect(page.getByLabel('Destino', { exact: true })).toHaveValue('Lisbon')
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'es')
+  await page.getByLabel('Idioma', { exact: true }).selectOption('ka')
+  await expect(page.getByLabel('დანიშნულება', { exact: true })).toHaveValue('Lisbon')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ka')
+})
+
+test('trip activity suggestions require a click and do not claim live availability', async ({ page }) => {
+  let activityRequests = 0
+  await page.route('**/api/capabilities', (route) => route.fulfill({ json: { ai: true } }))
+  await page.route('**/api/trips/activities', (route) => {
+    activityRequests++
+    return route.fulfill({
+      json: { mode: 'ai', ideas: [{ name: 'Museu do Azulejo', day: 1, period: 'Morning', reason: 'Ceramic art', backup: 'See local architecture' }] }
+    })
+  })
+  await page.goto('/plan?destination=Lisbon')
+  for (let i = 0; i < 3; i++)
+    await page.getByRole('button', { name: 'Continue', exact: true }).click()
+  await page.getByRole('button', { name: 'Create my itinerary' }).click()
+  await expect(page.getByRole('heading', { name: 'What to do and when' })).toBeVisible()
+  expect(activityRequests).toBe(0)
+  await page.getByRole('button', { name: 'Get activity suggestions' }).click()
+  await expect(page.getByText('Availability not checked', { exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Check hours and tickets' })).toHaveAttribute('href', /^https:\/\/www\.google\.com\/search\?/)
+  expect(activityRequests).toBe(1)
+})

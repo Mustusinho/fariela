@@ -1,5 +1,6 @@
 'use client'
 
+import { useLanguage } from '@/components/layout/LanguageProvider'
 import Link from 'next/link'
 import { useRef } from 'react'
 import { useRouter } from 'next/navigation'
@@ -20,10 +21,11 @@ function cityLabel(place) {
 }
 
 export default function HomeGlobe() {
+  const { t } = useLanguage()
   const router = useRouter()
   const globe = useRef(null)
   return (
-    <div className="home-globe-stage" aria-label="Interactive Earth" role="group">
+    <div className="home-globe-stage" aria-label={t('Interactive Earth')} role="group">
       <svg
         className="hero-wave"
         viewBox="0 0 100 100"
@@ -43,12 +45,12 @@ export default function HomeGlobe() {
         }
         fallback={
           <Link className="fallback-city" href="/globe?focus=lisbon">
-            Explore Lisbon, Portugal →
+            {t('Explore Lisbon, Portugal →')}
           </Link>
         }
       />
       <div className="earth-tools">
-        <Link aria-label="Explore the full globe" href="/globe">
+        <Link aria-label={t('Explore the full globe')} href="/globe">
           <Maximize2 size={18} />
         </Link>
         <ZoomControls globe={globe} />
