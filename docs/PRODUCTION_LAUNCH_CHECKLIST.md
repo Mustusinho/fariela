@@ -2,23 +2,43 @@
 
 The release target is the Fariela Vercel project connected to `Mustusinho/fariela`. Stage a production build of the verified commit with production environment variables and confirm the assigned alias after publishing. Save the previous production deployment ID before moving any domain. Keep independent preview credentials and data.
 
-## Readiness checked on 2026-12-18
+## Go-live sequence
 
-| Item | Observed state | Release dependency |
-| --- | --- | --- |
-| Source | The protected branch serves `b7ecdcd` with local planning, dated stay searches and preview-only trip recovery. | Compare the production build SHA with the tested source. |
-| Domain | Vercel reports invalid DNS for both `femintravel.com` and `www.femintravel.com`. It reports valid DNS for `femin-travel.vercel.app`. | Resolve the intended production host and verify TLS and redirects. |
-| Contact | The contact inbox is scoped to the protected preview. | Set an inbox approved for public display. |
-| Database | The isolated preview project has both migrations. Production has no dedicated server credentials or rate-limit salt configured. | Connect production-only credentials, verify RLS and test recovery and retention. |
-| Maps and inventory | The shared Mapbox token lacks verified production restrictions. Booking handoff works with dates and guest counts. | Verify a production-origin Mapbox token and usage limits. In-app inventory requires a provider agreement and credentials. |
+The default scope is the full Fariela release. The recommended first address is `https://femin-travel.vercel.app`, which is already assigned to the project. Treat a custom domain as a separate cutover once its DNS and TLS work.
 
-A local-only public release is available through `FARIELA_PUBLIC_LOCAL_ONLY=true` on Production if the owner chooses that scope. It runs Earth, local planning, PDF and provider search links. It isolates AI, cloud saving, transactional email and analytics from existing credentials. Use the approved production origin and contact even in this mode. Test the public build in three languages before assigning the domain.
+| Order | Owner | Status | Completion check |
+| --- | --- | --- | --- |
+| 1. Confirm public identity | Gio | Waiting | Approve the public contact inbox and first launch address. The preview inbox is separate from the public contact decision. |
+| 2. Connect production storage | Launch operator and account owner | Waiting on production credentials | Use a production Supabase project separate from preview. Apply the versioned schema, confirm role boundaries and configure retention and rate limiting. Test write, recovery and expiration with synthetic data. |
+| 3. Connect the launch integrations | Launch operator and account owner | Waiting on provider access | Bind the public Mapbox token to the confirmed origin and validate usage controls. Verify the AI model and budget if enabled. Confirm booking partner access before exposing in-app inventory. Dated provider links are ready. |
+| 4. Stage and test | Launch operator | Local-only build verified | The staged build uses the approved production settings. Check EN, ES and KA, the globe, local plan, PDF export, provider links and every enabled integration. Confirm the canonical address and expected indexing state. |
+| 5. Switch and verify | Launch operator | Waiting on steps 1–4 | Confirm the new revision serves on the public alias without a sign-in wall. Check the home page and run the core journey again. Restore the previous deployment if the public build fails a required check. |
 
-The [isolated preview runbook](ISOLATED_PREVIEW_SETUP.md) applies only to preview. Keep its credentials and records separate.
+### Production configuration
+
+| Setting | What goes there |
+| --- | --- |
+| `NEXT_PUBLIC_APP_URL` | Confirmed HTTPS origin with no path. |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | Public inbox approved for support and privacy requests. |
+| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RATE_LIMIT_SALT` | Dedicated production database URL, server-only role key and private rate-limit salt. Set these in Vercel Production. |
+| `MAPBOX_MAPS_ENABLED`, `MAPBOX_PUBLIC_TOKEN` | Intentional opt-in and dedicated browser token restricted to the approved origin. |
+| `OPENAI_API_KEY`, `OPENAI_TRAVEL_MODEL` | Verified production key and model with approved request and budget limits when AI is in scope. |
+| `SITE_INDEXING_ENABLED` | Enable after verifying the public domain, canonical and localized sitemap. |
+
+Enter secret values directly in Vercel Production. Keep preview credentials scoped to Preview. Use the sections below for provider-specific checks.
+
+### Verified baseline
+
+- The protected branch serves the current Fariela code, including recovery links in preview and dated stay searches. The local-only production build passed 23 unit tests and three focused browser journeys.
+- The current public alias serves `dd340ed`. Keep that deployment available for rollback. Vercel reports invalid DNS for both `femintravel.com` and `www.femintravel.com`.
+- Production lacks its own Supabase credentials, rate-limit salt and approved public contact. The shared legacy Mapbox setting does not establish a restricted production token.
+- If Gio opts into the public beta, set `FARIELA_PUBLIC_LOCAL_ONLY=true` on Production and stage that build. Its scope is Earth, local planning, PDF and provider search links. The production flag isolates AI, cloud saving, transactional email and analytics from inherited settings. Both release paths need the approved public contact and origin.
+
+The [isolated preview runbook](ISOLATED_PREVIEW_SETUP.md) applies to Preview.
 
 ## Environment and deployment
 
-- [ ] Create/link the owner-controlled Vercel project to `Mustusinho/fariela`. Use Next.js, Node 22, `yarn install --frozen-lockfile`, `yarn build` (see `vercel.json`).
+- [x] Confirm the owner-controlled Vercel project is linked to `Mustusinho/fariela`. The repository build settings are in `vercel.json`.
 - [ ] Use isolated preview credentials and a test database. Do not send test leads/messages to real customers.
 - [ ] For UI/checklist QA before live setup, set `FEMINTRAVEL_PREVIEW_CHECKLIST=true` on Vercel **Preview**, scoped to `feat/femintravel-production-v2`, and redeploy. Inherited provider credentials are disabled; no live AI, storage, email, analytics or external geocoding is exercised. Production ignores this flag. Remove the branch override only when the isolated live-preview integration checks below can be completed.
 - [ ] Copy names from `.env.example` into the appropriate Vercel environments; never commit actual values.

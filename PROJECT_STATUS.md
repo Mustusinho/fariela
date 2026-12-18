@@ -12,4 +12,4 @@
 
 **Production preflight** — The existing production deployment is `dd340ed` on `femin-travel.vercel.app`. Vercel reports invalid DNS for both custom-domain variants. Production lacks its own Supabase credentials, rate-limit salt and approved public contact. The local-only production build passed 23 unit tests and three focused browser journeys. Its provider isolation is enabled only by a production flag.
 
-**Next** — Confirm public scope and contact. For full release, provision separate production storage, verify retention and usage limits, and check the restricted production Mapbox token and partner access. Use [the launch checklist](docs/PRODUCTION_LAUNCH_CHECKLIST.md) to stage and verify the candidate before switching the public alias.
+**Next** — Confirm the public contact inbox and first production address. Recommend the existing Vercel address while custom-domain DNS is broken. Work down the owner and operator steps in [the production launch checklist](docs/PRODUCTION_LAUNCH_CHECKLIST.md#go-live-sequence). Stage the full release after production storage and required providers are verified. The optional local-only path needs Gio’s explicit scope choice.
