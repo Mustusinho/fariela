@@ -41,6 +41,7 @@ In the existing FeminTravel Vercel project, select **Preview** and restrict each
 | `EMAIL_FROM` | Pair with Resend: use an actually verified sender/domain. If email is unavailable, also add an empty branch override. Leave both email variables empty together. |
 | `MAPBOX_MAPS_ENABLED` | Production-only. Preview uses the dedicated settings below and never uses Mapbox for search. |
 | `FARIELA_PREVIEW_MAPBOX` and `MAPBOX_PREVIEW_PUBLIC_TOKEN` | Opt in only on the protected feature branch with a separate browser token restricted in Mapbox to the exact Vercel branch alias. When Vercel does not supply a branch alias, the configured HTTPS preview origin is used. Keep the flag false while the token is absent. |
+| `FARIELA_PREVIEW_TRIP_SAVE` | Enables recovery links on this branch with isolated Supabase credentials and the existing rate-limit salt. See the trial below. |
 | `FEMINTRAVEL_PREVIEW_CHECKLIST` | Keep the existing branch override `true` until the live-integration verification gate passes. This disables provider calls/storage even when credentials are present. |
 | `NEXT_PUBLIC_ANALYTICS_ENABLED` | Keep `false` during initial provider QA unless limited first-party measurement is deliberately enabled. |
 | `SITE_INDEXING_ENABLED` | Keep `false`; preview remains noindex regardless. |
@@ -74,10 +75,22 @@ Retention cleanup is provided by `public.purge_expired_data()` but is not schedu
 
 ## AI-only preview
 
-With checklist mode on, set FARIELA_PREVIEW_AI=true on this branch only to opt in to live AI and Supabase rate counters. Storage features, email, external geocoding and analytics stay disabled. Mapbox requires its own separate opt-in. Set the AI flag to false and redeploy to stop new preview calls; previously deployed builds retain their settings.
+With checklist mode on, set FARIELA_PREVIEW_AI=true on this branch only to opt in to live AI and Supabase rate counters. Email, external geocoding and analytics stay disabled. Recovery links and Mapbox use separate opt-ins. Set the AI flag to false and redeploy to stop new preview calls; previously deployed builds retain their settings.
 
 The only accepted model is gpt-6-luna. The database reserves up to 800 attempts per UTC month across chat, guides and plans per Supabase database. Failures count. Cache hits do not reserve. The estimated $4.16 ceiling uses standard rates and conservative text limits, not an OpenAI account spending cap. Separate databases, old builds, other clients, taxes and price changes are not covered.
 
 ## Protected Mapbox preview
 
 The map opens in Earth. Satellite and Streets share one Mapbox instance when switching between them. The isolated database defaults to 20 map starts per day and 200 per 31-day window across the protected preview. After verifying account usage, tier, token restrictions and spending authorization, the branch-only setting `FARIELA_PREVIEW_MAP_BUDGET=expanded` selects 100/day and 1,000 per 31 days. Removing the setting restores the defaults. Both profiles share the same counters. These app limits do not cap Mapbox account usage. Review account usage before opting in, and use the exact preview alias allowed by the token.
+
+## Recovery link trial
+
+Keep `FEMINTRAVEL_PREVIEW_CHECKLIST=true`. After confirming the branch uses the isolated database and both migrations are applied, set `FARIELA_PREVIEW_TRIP_SAVE=true` on this branch's Preview environment. The capability only covers saving and retrieving trips. Analytics, lead capture, email and geocoding retain their existing preview restrictions. Remove the flag and redeploy to stop saves and reads on the preview alias.
+
+The service enforces a shared limit of 500 save attempts per 31-day window plus the existing per-visitor rate limit. Saved plans use 30-day links. The database stores a hash, and the app excludes passport notes and refuses expired links. Anyone holding a working link can view its plan. The isolated project has both migrations. The cleanup function is present and must be scheduled before public release.
+
+## Accommodation availability
+
+The itinerary's stay form opens Booking.com with the chosen dates, adults, rooms and child ages. A provider search can fail or change, so the app leaves room availability and price confirmation with the provider. The form keeps approved attribution on compatible Booking.com search links and preserves other partner links as supplied.
+
+A live result inside Fariela requires a managed affiliate account and working Demand API credentials. Verify the partner contract, usage terms and sandbox access before enabling an adapter. Use the existing provider-search flow until then. [Booking.com Demand API prerequisites](https://developers.booking.com/demand/docs/getting-started/prerequisites)

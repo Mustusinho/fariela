@@ -243,6 +243,7 @@ export default function TripResult({
           destination={{ name: input.destination, country: input.country }}
           placement="trip_result"
           tripId={tripId}
+          trip={input}
         />
       </section>
       <LeadCapture placement="trip_result" />

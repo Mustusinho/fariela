@@ -37,7 +37,7 @@ export async function GET(request, { params }) {
         geocoding:
           !c.previewChecklist &&
           (!c.production || (c.storage && Boolean(process.env.RATE_LIMIT_SALT))),
-        save: c.storage,
+        save: c.tripStorage,
         email: c.email && Boolean(c.appUrl),
         contactForm: c.email && Boolean(c.contact),
         leads: c.storage && Boolean(c.contact),
@@ -54,6 +54,8 @@ export async function GET(request, { params }) {
     if (route.startsWith('trips/')) {
       const token = tokenSchema.safeParse(params.path[1])
       if (!token.success) throw new HttpError(404, 'Trip not found.')
+      if (!readConfig().tripStorage)
+        throw new HttpError(503, 'Saved trips are temporarily unavailable.')
       await rateLimit(request, 'trip_read', 120)
       return json(await loadTrip(token.data))
     }
@@ -118,14 +120,20 @@ export async function POST(request, { params }) {
       return json(await generateActivitySuggestions(b))
     }
     if (route === 'trips/save') {
-      const b = await readBody(request, saveSchema)
+      const trip = await readBody(request, saveSchema)
+      const config = readConfig()
+      if (!config.tripStorage)
+        throw new HttpError(503, 'Persistent storage is not configured. Nothing was saved.')
       await rateLimit(request, 'trip_save', 12)
-      return json(await saveTrip(b), 201)
+      if (config.previewTripSave)
+        await rateLimit(request, 'preview_trip_save', 500, 31 * 86400, true)
+      return json(await saveTrip(trip), 201)
     }
     if (route === 'trips/email') {
       const b = await readBody(request, tripEmailSchema)
       await rateLimit(request, 'trip_email', 3)
-      if (!readConfig().appUrl) throw new HttpError(503, 'Email links are not configured.')
+      if (!readConfig().appUrl || !readConfig().email)
+        throw new HttpError(503, 'Email links are not configured.')
       await loadTrip(b.token)
       await sendEmail({
         to: b.email,

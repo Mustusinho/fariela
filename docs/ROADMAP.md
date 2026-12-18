@@ -11,7 +11,7 @@
 | P1 | P1 | Preserve coordinates and preferences, edit days, accept or reject individual suggestions, undo and export. Verify that cloud failure preserves the previous plan. Label estimates and provider searches. | components/planner, lib/validation.mjs |
 | S1 | P1 | Deliver localized HTML and stable language URLs with canonicals, reciprocal hreflang, redirects, metadata, sitemap and appropriate schema. Audit mobile performance and ten reviewed destinations in three languages. Keep previews and private trips out of search. | app/[language]/layout.js, lib/metadata.js, app/sitemap.js, app/robots.js |
 | R1 | P0 | Before public release verify database isolation, RLS, backup, expiring links, cleanup, contact and recovery. Check accessibility and real phones. Reconcile old checklist items with the current repo and migrations. | [Launch checklist](PRODUCTION_LAUNCH_CHECKLIST.md), [QA](QA_REPORT.md) |
-| B1 | P2 | Validate affiliate disclosures, partner attribution, consent and usage reporting. Distinguish provider clicks, confirmed bookings, commissions, costs and net profit. Validate install/offline behavior. | [Analytics](ANALYTICS.md), components/BookingCTAs.jsx |
+| B1 | P2 | Verify dated provider searches, affiliate disclosures, partner attribution and usage reporting. Distinguish provider clicks, confirmed bookings, commissions, costs and net profit. Validate install/offline behavior. | [Analytics](ANALYTICS.md), components/BookingCTAs.jsx |
 
 ## Decisions to preserve
 
