@@ -458,15 +458,35 @@ test('mobile pin chat carries coordinates and closes without losing the pin', as
   await expect(page.getByRole('link', { name: 'Plan from this pin' })).toBeInViewport()
 })
 
-test('language choice survives reload and applies to the planner', async ({ page }) => {
-  await page.goto('/plan?destination=Lisbon')
-  await page.getByLabel('Language', { exact: true }).selectOption('es')
-  await expect(page.getByLabel('Destino', { exact: true })).toHaveValue('Lisbon')
-  await page.reload()
+test('the Barcelona hero and language switcher preserve a trip draft on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+      return type.includes('webgl') ? null : original.call(this, type, ...args)
+    }
+  })
+  await page.goto('/')
+  const language = page.getByLabel('Language', { exact: true })
+  await language.click({ trial: true })
+  await language.selectOption('es')
   await expect(page.locator('html')).toHaveAttribute('lang', 'es')
+  const pin = page.getByRole('link', { name: 'Explorar Barcelona, España →' })
+  await expect(pin).toHaveAttribute('href', '/globe?focus=barcelona')
+  await pin.click()
+  await expect(page.getByRole('heading', { name: 'Barcelona', exact: true })).toBeVisible()
+  await page.getByRole('link', { name: 'Planificar este viaje', exact: true }).click()
+  await expect(page.getByLabel('Destino', { exact: true })).toHaveValue('Barcelona')
+  await page.getByLabel('Duración').fill('4')
   await page.getByLabel('Idioma', { exact: true }).selectOption('ka')
-  await expect(page.getByLabel('დანიშნულება', { exact: true })).toHaveValue('Lisbon')
   await expect(page.locator('html')).toHaveAttribute('lang', 'ka')
+  await expect(page.getByLabel('დანიშნულება', { exact: true })).toHaveValue('Barcelona')
+  await expect(page.getByLabel('ხანგრძლივობა')).toHaveValue('4')
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ka')
+  await expect(page.getByLabel('ხანგრძლივობა')).toHaveValue('4')
+  await page.getByRole('combobox', { name: 'ენა' }).selectOption('en')
+  await expect(page.getByLabel('Destination', { exact: true })).toHaveValue('Barcelona')
 })
 
 test('trip activity suggestions require a click and do not claim live availability', async ({ page }) => {

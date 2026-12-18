@@ -683,7 +683,7 @@ button:disabled {
   max-width: 1536px;
   pointer-events: none;
 }
-.home-header :is(a, button, nav) {
+.home-header :is(a, button, nav, select) {
   pointer-events: auto;
 }
 .home-header .site-nav {
@@ -718,6 +718,10 @@ button:disabled {
   word-spacing: 0.045em;
   white-space: nowrap;
   margin-left: -0.055em;
+}
+html:is([lang='es'], [lang='ka']) .hero-copy h1 {
+  font-size: clamp(32px, 5vw, 78px);
+  white-space: normal;
 }
 .hero-copy p {
   font-size: min(2vw, 30px);
@@ -1016,6 +1020,9 @@ button:disabled {
   }
   .hero-copy h1 {
     font-size: min(14vw, 75px);
+  }
+  html:is([lang='es'], [lang='ka']) .hero-copy h1 {
+    font-size: clamp(32px, 10vw, 66px);
   }
   .hero-copy p {
     font-size: clamp(17px, 4.6vw, 22px);
@@ -1611,7 +1618,7 @@ button:disabled {
   padding: .33rem .45rem;
   border: 1px solid #cdd7e8;
   border-radius: .55rem;
-  min-height: 36px;
+  min-height: 44px;
   max-width: 7rem;
 }
 @media (max-width: 600px) {

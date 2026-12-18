@@ -1191,10 +1191,10 @@ function GlobePageContent() {
   const initialPointHandled = useRef(null)
   useEffect(() => {
     const key = searchParams.toString()
-    if (initialPointHandled.current === key || canLookup === null || (!globeReady && !blocked))
-      return
-    initialPointHandled.current = key
+    if (initialPointHandled.current === key || canLookup === null) return
     const focus = featuredDestinations.find((d) => d.slug === searchParams.get('focus'))
+    if (!focus && !globeReady && !blocked) return
+    initialPointHandled.current = key
     if (focus) {
       flyToLocation(focus.lat, focus.lng)
       selectDestination(focus)

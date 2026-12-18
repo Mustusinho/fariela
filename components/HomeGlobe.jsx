@@ -8,14 +8,15 @@ import { Maximize2 } from 'lucide-react'
 import Globe3D, { ZoomControls } from '@/components/Globe3D'
 import { featuredDestinations } from '@/lib/db/data'
 
-const lisbon = featuredDestinations.filter((place) => place.slug === 'lisbon')
+const heroCity = 'barcelona'
+const heroPlaces = featuredDestinations.filter((place) => place.slug === heroCity)
 
-function cityLabel(place) {
+function cityLabel(place, description) {
   const marker = document.createElement('a')
   marker.href = '/globe?focus=' + place.slug
   marker.className = 'city-pin'
   const label = document.createElement('span')
-  label.textContent = place.name + ', ' + place.country
+  label.textContent = description
   marker.append(label)
   return marker
 }
@@ -37,15 +38,15 @@ export default function HomeGlobe() {
       <Globe3D
         ref={globe}
         className="home-globe-canvas"
-        htmlElementsData={lisbon}
-        htmlElement={cityLabel}
+        htmlElementsData={heroPlaces}
+        htmlElement={(place) => cityLabel(place, t('Barcelona, Spain'))}
         htmlTransitionDuration={0}
         onGlobeClick={({ lat, lng }) =>
           router.push('/globe?lat=' + lat.toFixed(4) + '&lng=' + lng.toFixed(4))
         }
         fallback={
-          <Link className="fallback-city" href="/globe?focus=lisbon">
-            {t('Explore Lisbon, Portugal →')}
+          <Link className="fallback-city" href={'/globe?focus=' + heroCity}>
+            {t('Explore Barcelona, Spain →')}
           </Link>
         }
       />
