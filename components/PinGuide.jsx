@@ -1,5 +1,6 @@
 import { useLanguage } from '@/components/layout/LanguageProvider'
 import { useState } from 'react'
+import { localizedCountry } from '@/lib/language.mjs'
 
 function localTime(zone, locale) {
   if (!zone) return ''
@@ -34,7 +35,7 @@ export default function PinGuide({ place, brief, onAsk }) {
           distance: distance(airport.km)
         }
       )
-    : brief.transport_tips?.[0] || t('Confirm a route to your accommodation before departure.')
+    : t(brief.transport_tips?.[0] || 'Confirm a route to your accommodation before departure.')
   const around = nearby
     .slice(0, 3)
     .map((p) => p.name + ' · ' + distance(p.km))
@@ -53,7 +54,7 @@ export default function PinGuide({ place, brief, onAsk }) {
             )
           : t('Zoom in or search for a nearby town before planning a route.'))
       : brief.mode === 'checklist'
-        ? t('Start in {place}.', { place: [name, country].filter(Boolean).join(', ') }) +
+        ? t('Start in {place}.', { place: [name, localizedCountry(country, locale)].filter(Boolean).join(', ') }) +
           ' ' +
           (city
             ? t(
@@ -65,14 +66,14 @@ export default function PinGuide({ place, brief, onAsk }) {
                 }
               )
             : arrival)
-        : brief.overview,
+        : t(brief.overview),
     'First day':
       isRemoteArea && !city
         ? t('First identify a reachable town. A dropped pin may be offshore or inaccessible.')
         : t('Base yourself in {place}.', { place: base }) +
           ' ' +
-          ((brief.mode !== 'checklist' && brief.things_to_do?.[0]) ||
-            t('Pick one area near your stay for a walk and a meal.')) +
+          t((brief.mode !== 'checklist' && brief.things_to_do?.[0]) ||
+            'Pick one area near your stay for a walk and a meal.') +
           ' ' +
           t('Save the return route offline.'),
     'Getting there': arrival,
@@ -83,10 +84,10 @@ export default function PinGuide({ place, brief, onAsk }) {
           })
         }
       : {}),
-    Packing: brief.packing_list?.join(' · ') || t('Bring your documents and a phone charger.')
+    Packing: brief.packing_list?.map((item) => t(item)).join(' · ') || t('Bring your documents and a phone charger.')
   }
   return (
-    <section className="p-4 bg-blue-50 text-blue-950" aria-label="Place guide">
+    <section className="p-4 bg-blue-50 text-blue-950" aria-label={t('Place guide')}>
       <div className="flex items-center justify-between gap-2 text-xs font-semibold">
         <span>
           {brief.mode === 'checklist'

@@ -125,24 +125,22 @@ export default function TripResult({
           {capabilities.save && !token && (
             <>
               <p>
-                Save an anonymous recovery link for 30 days. Anyone with the link can view the plan.
-                Avoid private details.
+                {t('Save an anonymous recovery link for 30 days. Anyone with the link can view the plan. Avoid private details.')}
               </p>
               <button className="btn-primary w-full mt-4" disabled={busy} onClick={save}>
-                {busy ? 'Saving…' : 'Save & get recovery link'}
+                {t(busy ? 'Saving…' : 'Save & get recovery link')}
               </button>
             </>
           )}
           {!capabilities.save && !token && (
             <p>
-              Cloud saving is unavailable on this deployment. This planner draft stays in the
-              current browser tab. You can print or download the plan.
+              {t('Cloud saving is unavailable on this deployment. This planner draft stays in the current browser tab. You can print or download the plan.')}
             </p>
           )}
           {token && (
             <>
               <label className="field-label mt-4">
-                Recovery link
+                {t('Recovery link')}
                 <input
                   readOnly
                   value={url}
@@ -151,12 +149,12 @@ export default function TripResult({
                 />
               </label>
               <button className="btn-secondary w-full mt-3" onClick={share}>
-                Share or copy link
+                {t('Share or copy link')}
               </button>
               {capabilities.email && (
                 <form className="mt-4 space-y-3" onSubmit={email}>
                   <label className="field-label">
-                    Email this saved trip
+                    {t('Email this saved trip')}
                     <input
                       type="email"
                       name="email"
@@ -165,17 +163,17 @@ export default function TripResult({
                       required
                     />
                   </label>
-                  <p className="text-xs">One-time delivery only; no marketing subscription.</p>
+                  <p className="text-xs">{t('One-time delivery only; no marketing subscription.')}</p>
                   <button className="btn-secondary" disabled={emailStatus === 'Sending…'}>
-                    Send trip link
+                    {t('Send trip link')}
                   </button>
-                  <p role="status">{emailStatus}</p>
+                  <p role="status">{t(emailStatus)}</p>
                 </form>
               )}
             </>
           )}
           <p role="status" className="text-sm mt-3">
-            {status}
+            {t(status)}
           </p>
           <button className="underline text-sm mt-4" onClick={() => window.print()}>
             {t("Print / save as PDF")}
@@ -205,10 +203,10 @@ export default function TripResult({
         <h2>{t("Budget overview")}</h2>
         <p>{plan.budget}</p>
         <p className="text-xs text-gray-600 mt-3">
-          Estimates and preferences are planning guidance. Obtain current quotes before booking.
+          {t('Estimates and preferences are planning guidance. Obtain current quotes before booking.')}
         </p>
       </section>
-      <section className="result-section my-6">
+      <section className="result-section my-6 print:hidden">
         <h2>{t("Book your trip")}</h2>
         <BookingCTAs
           destination={{ name: input.destination, country: input.country }}

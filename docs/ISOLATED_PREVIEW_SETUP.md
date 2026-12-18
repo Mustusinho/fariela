@@ -40,7 +40,7 @@ In the existing FeminTravel Vercel project, select **Preview** and restrict each
 | `RESEND_API_KEY` | Optional preview-only transactional-email key. If email is unavailable, add an empty branch override to shadow the shared legacy key. |
 | `EMAIL_FROM` | Pair with Resend: use an actually verified sender/domain. If email is unavailable, also add an empty branch override. Leave both email variables empty together. |
 | `MAPBOX_MAPS_ENABLED` | Production-only. Preview uses the dedicated settings below and never uses Mapbox for search. |
-| `FARIELA_PREVIEW_MAPBOX` and `MAPBOX_PREVIEW_PUBLIC_TOKEN` | Opt in only on the protected feature branch with a separate browser token restricted in Mapbox to the exact preview origin in `NEXT_PUBLIC_APP_URL`. Keep the flag false while the token is absent. |
+| `FARIELA_PREVIEW_MAPBOX` and `MAPBOX_PREVIEW_PUBLIC_TOKEN` | Opt in only on the protected feature branch with a separate browser token restricted in Mapbox to the exact Vercel branch alias. When Vercel does not supply a branch alias, the configured HTTPS preview origin is used. Keep the flag false while the token is absent. |
 | `FEMINTRAVEL_PREVIEW_CHECKLIST` | Keep the existing branch override `true` until the live-integration verification gate passes. This disables provider calls/storage even when credentials are present. |
 | `NEXT_PUBLIC_ANALYTICS_ENABLED` | Keep `false` during initial provider QA unless limited first-party measurement is deliberately enabled. |
 | `SITE_INDEXING_ENABLED` | Keep `false`; preview remains noindex regardless. |

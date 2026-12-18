@@ -2,6 +2,7 @@
 import Link from 'next/link'
 import { bookingLinks } from '@/lib/booking.mjs'
 import { trackEvent } from '@/lib/events'
+import { useLanguage } from '@/components/layout/LanguageProvider'
 const env = {
   NEXT_PUBLIC_AFFILIATES_ENABLED: process.env.NEXT_PUBLIC_AFFILIATES_ENABLED,
   NEXT_PUBLIC_AFFILIATE_HOTEL_URL: process.env.NEXT_PUBLIC_AFFILIATE_HOTEL_URL,
@@ -10,6 +11,7 @@ const env = {
   NEXT_PUBLIC_AFFILIATE_INSURANCE_URL: process.env.NEXT_PUBLIC_AFFILIATE_INSURANCE_URL
 }
 export default function BookingCTAs({ destination, compact = false, placement = 'globe', tripId }) {
+  const { t } = useLanguage()
   const links = bookingLinks(destination, env)
   return (
     <div className="booking-block">
@@ -34,18 +36,18 @@ export default function BookingCTAs({ destination, compact = false, placement = 
               })
             }
           >
-            <span>{p.label} ↗</span>
-            <small>{p.affiliate ? 'Affiliate link' : 'Provider search'}</small>
+            <span>{t(p.label)} ↗</span>
+            <small>{t(p.affiliate ? 'Affiliate link' : 'Provider search')}</small>
           </a>
         ))}
       </div>
       <p className="text-xs text-gray-600 mt-3">
-        External providers set prices and availability.{' '}
-        {links.some((p) => p.affiliate)
+        {t('External providers set prices and availability.')}{' '}
+        {t(links.some((p) => p.affiliate)
           ? 'We may earn a commission from labelled affiliate links.'
-          : 'These are ordinary search links; no affiliate relationship is configured.'}{' '}
+          : 'These are ordinary search links; no affiliate relationship is configured.')}{' '}
         <Link href="/affiliate-disclosure" className="underline">
-          Disclosure
+          {t('Disclosure')}
         </Link>
       </p>
     </div>

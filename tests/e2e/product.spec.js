@@ -495,6 +495,17 @@ test('the Barcelona hero and language switcher preserve a trip draft on mobile',
   await pin.click()
   await expect(page.getByRole('heading', { name: 'Barcelona', exact: true })).toBeVisible()
   await expect(page.getByRole('group', { name: 'Vista del mapa' })).toBeInViewport()
+  const placePanel = page.getByRole('region', { name: 'Panel de planificación del destino' })
+  await expect(placePanel.getByText('España', { exact: true })).toBeVisible()
+  await expect(placePanel.getByText('Qué hacer', { exact: true })).toBeVisible()
+  await expect(
+    placePanel.getByText('Combina un día de museos con gastronomía y un paseo por la costa.')
+  ).toBeVisible()
+  await page.getByLabel('Idioma', { exact: true }).selectOption('ka')
+  const georgianPanel = page.getByRole('region', { name: 'დანიშნულების დაგეგმვის პანელი' })
+  await expect(georgianPanel.getByText('ესპანეთი', { exact: true })).toBeVisible()
+  await expect(georgianPanel.getByText('რა გააკეთო', { exact: true })).toBeVisible()
+  await page.getByLabel('ენა', { exact: true }).selectOption('es')
   await expect(page.getByRole('link', { name: 'Abrir mapa de calles' })).toHaveCount(0)
   await page.getByRole('link', { name: 'Planificar este viaje', exact: true }).click()
   await expect(page.getByLabel('Destino', { exact: true })).toHaveValue('Barcelona')
@@ -508,6 +519,26 @@ test('the Barcelona hero and language switcher preserve a trip draft on mobile',
   await expect(page.getByLabel('ხანგრძლივობა')).toHaveValue('4')
   await page.getByRole('combobox', { name: 'ენა' }).selectOption('en')
   await expect(page.getByLabel('Destination', { exact: true })).toHaveValue('Barcelona')
+})
+
+test('a language switch updates a checklist and its print copy without a new request', async ({ page }) => {
+  const requests = []
+  page.on('request', (request) => {
+    if (new URL(request.url()).pathname === '/api/trips/generate') requests.push(request)
+  })
+  await page.goto('/plan?destination=Barcelona&country=Spain')
+  for (let i = 0; i < 3; i++)
+    await page.getByRole('button', { name: 'Continue', exact: true }).click()
+  await page.getByRole('button', { name: 'Create my planning checklist' }).click()
+  await expect(page.getByRole('heading', { name: 'Your Barcelona trip' })).toBeVisible()
+  await page.getByLabel('Language', { exact: true }).selectOption('es')
+  await expect(page.getByText(/Lista de preparación para Barcelona/)).toBeVisible()
+  await page.emulateMedia({ media: 'print' })
+  await expect(page.getByText('Ideas de actividades en Barcelona, España')).toBeVisible()
+  await expect(page.getByText(/Las estimaciones y preferencias sirven para planificar/)).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Reserva tu viaje' })).toBeHidden()
+  await expect(page.getByText(/Estimates and preferences are planning guidance/)).toHaveCount(0)
+  expect(requests).toHaveLength(1)
 })
 
 test('trip activity suggestions require a click and do not claim live availability', async ({ page }) => {

@@ -336,6 +336,12 @@ test('detailed maps require explicit opt-in, a dedicated public token, counters 
     assert.equal(mapsAvailable(readConfig(config), origin, config), false)
   }
   assert.equal(mapsAvailable(readConfig(preview), 'https://other.example', preview), false)
+  const aliasedPreview = { ...preview, VERCEL_BRANCH_URL: 'fariela-git-preview.vercel.app' }
+  assert.equal(mapboxToken(readConfig(aliasedPreview), origin, aliasedPreview), null)
+  assert.equal(
+    mapboxToken(readConfig(aliasedPreview), 'https://fariela-git-preview.vercel.app', aliasedPreview),
+    'pk.preview.example'
+  )
 })
 test('concurrent map reservations stop at the daily or monthly ceiling and fail closed', async () => {
   for (const [day, month] of [

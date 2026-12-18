@@ -2,6 +2,8 @@
 import { useLanguage } from '@/components/layout/LanguageProvider'
 import { useEffect, useRef, useState } from 'react'
 import { tripSchema, planSchema } from '@/lib/validation.mjs'
+import { checklistPlan } from '@/lib/trip-fallback.mjs'
+import { localizedCountry } from '@/lib/language.mjs'
 import { trackEvent } from '@/lib/events'
 import TripResult from './TripResult'
 const defaults = {
@@ -131,9 +133,9 @@ export default function Planner({ initialDestination, initialCountry = '' }) {
     trackEvent('trip_step_completed', { step, placement: 'plan' })
     setStep(step + 1)
   }
-  async function generate(e) {
+  async function generate(e, changePlanLanguage = false) {
     e.preventDefault()
-    if (step < 3) {
+    if (!changePlanLanguage && step < 3) {
       next()
       return
     }
@@ -156,7 +158,9 @@ export default function Planner({ initialDestination, initialCountry = '' }) {
       if (!r.ok) throw new Error(data.error)
       if (!['ai', 'checklist'].includes(data.mode) || !planSchema.safeParse(data.plan).success)
         throw new Error('The result could not be read. Please retry.')
-      setResult(data)
+      if (changePlanLanguage && data.mode !== 'ai')
+        throw new Error('Could not generate the itinerary in this language. Your previous version is still available.')
+      setResult({ ...data, locale })
       trackEvent('trip_generated', {
         destination: input.destination,
         mode: data.mode,
@@ -178,13 +182,40 @@ export default function Planner({ initialDestination, initialCountry = '' }) {
     setStep(0)
     setError('')
   }
-  if (result)
+  if (result) {
+    const showLanguageUpdate = result.mode === 'ai' && result.locale !== locale
+    const parsedInput = result.mode === 'checklist' && result.locale !== locale
+      ? tripSchema.safeParse({ ...input, locale })
+      : null
+    const translatedChecklist = parsedInput?.success
+    const displayedLocale = translatedChecklist ? locale : result.locale
     return (
       <>
         <h1 ref={heading} tabIndex={-1}>
           {t('Your {place} trip', { place: input.destination })}
         </h1>
-        <TripResult plan={result.plan} input={input} mode={result.mode} capabilities={cap} />
+        {showLanguageUpdate && (
+          <div className="planner-note my-4">
+            <p>{t('This itinerary uses the language selected when it was created.')}</p>
+            {cap.ai && (
+              <button
+                type="button"
+                className="btn-secondary mt-2 print:hidden"
+                onClick={(event) => generate(event, true)}
+                disabled={busy}
+              >
+                {t(busy ? 'Creating your plan…' : 'Generate itinerary in this language')}
+              </button>
+            )}
+            {error && <p role="alert" className="form-error print:hidden">{t(error)}</p>}
+          </div>
+        )}
+        <TripResult
+          plan={translatedChecklist ? checklistPlan(parsedInput.data) : result.plan}
+          input={displayedLocale ? { ...input, locale: displayedLocale } : input}
+          mode={result.mode}
+          capabilities={cap}
+        />
         <div className="flex gap-4 flex-wrap mt-8">
           <button
             className="btn-secondary"
@@ -201,6 +232,7 @@ export default function Planner({ initialDestination, initialCountry = '' }) {
         </div>
       </>
     )
+  }
   return (
     <div className="planner-layout">
       <aside className="planner-aside">
@@ -406,7 +438,7 @@ export default function Planner({ initialDestination, initialCountry = '' }) {
             <div className="space-y-5">
               <dl className="review-grid">
                 {[
-                  ['Destination', [input.destination, input.country].filter(Boolean).join(', ')],
+                  ['Destination', [input.destination, localizedCountry(input.country, locale)].filter(Boolean).join(', ')],
                   [
                     'Dates',
                     input.flexible

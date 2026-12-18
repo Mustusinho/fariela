@@ -34,6 +34,7 @@ import { useLanguage } from '@/components/layout/LanguageProvider'
 import PinGuide from '@/components/PinGuide'
 import { lookupPin, searchAtlas, locatePin } from '@/lib/atlas.mjs'
 import { distanceKm } from '@/lib/location.mjs'
+import { localizedCountry } from '@/lib/language.mjs'
 
 // ─── Place name normalization ─────────────────────────────────────────────────
 function normalizePlaceName({ name, country, planningEligible = true }) {
@@ -50,6 +51,13 @@ function clamp(n, min, max) {
 }
 function normalize(s) {
   return (s || '').toLowerCase().trim()
+}
+
+function briefKey(d, locale) {
+  const name = normalize(d?.name)
+  const country = normalize(d?.country)
+  if (!name || name === 'finding place…' || name === 'finding place...') return null
+  return `brief:v5:${locale}:${name}|${country}|${d.lat}|${d.lng}`
 }
 
 function curatedBriefFor(destination) {
@@ -98,6 +106,7 @@ function SectionLabel({ icon: Icon, label, color = 'text-blue-400' }) {
 
 // ─── PackingPrepChecklist (own state — MUST be defined outside DestinationPanel) ──
 function PackingPrepChecklist({ items }) {
+  const { t } = useLanguage()
   const [checked, setChecked] = useState(new Set())
   return (
     <ul className="space-y-2">
@@ -116,7 +125,7 @@ function PackingPrepChecklist({ items }) {
               }
               className="mt-1 accent-blue-600"
             />
-            <span>{item}</span>
+            <span>{t(item)}</span>
           </label>
         </li>
       ))}
@@ -151,7 +160,7 @@ function DestinationPanel({
   onHeightPxChange,
   onChooseCity
 }) {
-  const { t } = useLanguage()
+  const { t, locale } = useLanguage()
   const [vh, setVh] = useState(800)
   const closeRef = useRef(null)
   const onCloseRef = useRef(onClose)
@@ -197,9 +206,11 @@ function DestinationPanel({
     onHeightPxChange?.(heightPx)
   }, [heightPx, isMobile, onHeightPxChange])
 
-  const displayName = destination?.displayName || destination?.name
   const { coordinates, nearby, timeZone, country, isRemoteArea } = destination
-  const subtitle = isRemoteArea && coordinates ? coordinates : destination.subtitle || country
+  const countryName = localizedCountry(country, locale)
+  const rawName = destination.displayName || destination.name
+  const displayName = rawName === country ? countryName : t(rawName)
+  const subtitle = isRemoteArea && coordinates ? coordinates : countryName
   const planName = isRemoteArea && coordinates ? coordinates : destination.name
   const params = new URLSearchParams({ destination: planName })
   if (country) params.set('country', country)
@@ -212,12 +223,11 @@ function DestinationPanel({
     isRemoteArea && coordinates
       ? t('No city confirmed. Keep the pin or choose a base below.')
       : coordinates
-        ? 'Pin at ' +
-          coordinates +
+        ? t('Pin at {coordinates}', { coordinates }) +
           (Number.isFinite(destination.km)
-            ? ' · ' +
-              (destination.km < 1 ? 'Under 1' : Math.round(destination.km)) +
-              ' km from the centre'
+            ? ' · ' + t('{distance} km from the centre', {
+                distance: destination.km < 1 ? t('Under 1') : Math.round(destination.km)
+              })
             : '')
         : t('Check current details before booking.')
 
@@ -227,6 +237,7 @@ function DestinationPanel({
     tripContext?.window && WINDOW_LABEL[tripContext.window]
   ]
     .filter(Boolean)
+    .map((label) => t(label))
     .join(' · ')
 
   // Brief content — inline JSX (no inner function component, avoids unmount issue)
@@ -242,7 +253,7 @@ function DestinationPanel({
       <PinGuide place={destination} brief={brief} onAsk={onOpenChat} />
       {timeZone && (
         <div className="px-5 py-3 bg-blue-50 text-sm text-blue-900">
-          <strong>Time zone</strong> · {timeZone.replaceAll('_', ' ')}
+          <strong>{t('Time zone')}</strong> · {timeZone.replaceAll('_', ' ')}
         </div>
       )}
       {destination.airports?.length > 0 && (
@@ -255,14 +266,14 @@ function DestinationPanel({
             </p>
           ))}
           <p className="text-xs text-gray-600 mt-2">
-            Distances are straight-line. Confirm flights and ground transfers before booking.
+            {t('Distances are straight-line. Confirm flights and ground transfers before booking.')}
           </p>
         </div>
       )}
       {nearby?.length > 0 && (
         <div className="px-5 py-4">
           <SectionLabel icon={MapPin} label={t("Other places to explore")} />
-          <p className="text-xs text-gray-600 mb-2">Straight-line distance from your pin</p>
+          <p className="text-xs text-gray-600 mb-2">{t('Straight-line distance from your pin')}</p>
           {nearby.map((city) => (
             <button
               key={city.lat + ':' + city.lng}
@@ -272,7 +283,7 @@ function DestinationPanel({
             >
               <span>
                 {city.name}
-                {city.country !== country && ', ' + city.country}
+                {city.country && city.country !== country && ', ' + localizedCountry(city.country, locale)}
               </span>
               <span className="whitespace-nowrap">
                 {city.km < 1 ? '<1' : Math.round(city.km)} km →
@@ -291,13 +302,13 @@ function DestinationPanel({
               rel="noopener noreferrer"
               className="inline-block mt-3 text-xs font-semibold text-primary underline"
             >
-              {brief.sourceLabel || 'Check the source for current details'} ↗
+              {t(brief.sourceLabel || 'Check the source for current details')} ↗
             </a>
           )}
           {brief.best_time_to_visit && (
             <div className="flex items-start gap-2 mt-3 bg-blue-50 rounded-xl px-3 py-2.5">
               <Clock className="w-4 h-4 text-blue-400 mt-0.5 flex-shrink-0" />
-              <p className="text-xs text-gray-600 leading-relaxed">{brief.best_time_to_visit}</p>
+              <p className="text-xs text-gray-600 leading-relaxed">{t(brief.best_time_to_visit)}</p>
             </div>
           )}
         </div>
@@ -311,7 +322,7 @@ function DestinationPanel({
             {brief.safety_tips.map((tip, i) => (
               <li key={i} className="flex items-start gap-2.5 bg-blue-50 rounded-xl px-3 py-2.5">
                 <Shield className="w-3.5 h-3.5 text-blue-400 mt-0.5 flex-shrink-0" />
-                <span className="text-sm text-gray-700 leading-relaxed">{tip}</span>
+                <span className="text-sm text-gray-700 leading-relaxed">{t(tip)}</span>
               </li>
             ))}
           </ul>
@@ -321,14 +332,14 @@ function DestinationPanel({
       {/* Things to do */}
       {brief.things_to_do?.length > 0 && (
         <div className="px-5 py-4">
-          <SectionLabel icon={Star} label="Things to do" color="text-blue-400" />
+          <SectionLabel icon={Star} label={t('Things to do')} color="text-blue-400" />
           <ol className="space-y-1.5">
-            {brief.things_to_do.map((t, i) => (
+            {brief.things_to_do.map((activity, i) => (
               <li key={i} className="flex items-start gap-2.5 text-sm text-gray-600">
                 <span className="w-5 h-5 rounded-full bg-blue-100 text-blue-600 text-[11px] font-bold flex items-center justify-center flex-shrink-0 mt-0.5">
                   {i + 1}
                 </span>
-                {t}
+                {t(activity)}
               </li>
             ))}
           </ol>
@@ -343,7 +354,7 @@ function DestinationPanel({
             {brief.neighborhoods_to_stay.map((n, i) => (
               <li key={i} className="flex items-start gap-2.5 bg-sky-50 rounded-xl px-3 py-2.5">
                 <MapPin className="w-3.5 h-3.5 text-sky-400 mt-0.5 flex-shrink-0" />
-                <span className="text-sm text-gray-700">{n}</span>
+                <span className="text-sm text-gray-700">{t(n)}</span>
               </li>
             ))}
           </ul>
@@ -355,14 +366,14 @@ function DestinationPanel({
         <div className="px-5 py-4">
           <SectionLabel
             icon={AlertTriangle}
-            label="Watch-outs & cultural tips"
+            label={t('Watch-outs & cultural tips')}
             color="text-amber-500"
           />
           <ul className="space-y-2">
             {brief.cultural_tips.map((tip, i) => (
               <li key={i} className="flex items-start gap-2.5 bg-amber-50 rounded-xl px-3 py-2.5">
                 <AlertTriangle className="w-3.5 h-3.5 text-amber-500 mt-0.5 flex-shrink-0" />
-                <span className="text-sm text-gray-700 leading-relaxed">{tip}</span>
+                <span className="text-sm text-gray-700 leading-relaxed">{t(tip)}</span>
               </li>
             ))}
           </ul>
@@ -372,7 +383,7 @@ function DestinationPanel({
       {/* Packing checklist */}
       {brief.packing_list?.length > 0 && (
         <div className="px-5 py-4">
-          <SectionLabel icon={Luggage} label="Packing checklist" color="text-indigo-400" />
+          <SectionLabel icon={Luggage} label={t('Packing checklist')} color="text-indigo-400" />
           <PackingPrepChecklist items={brief.packing_list} />
         </div>
       )}
@@ -380,7 +391,7 @@ function DestinationPanel({
       {/* Budget */}
       {brief.budget_ranges && (
         <div className="px-5 py-4">
-          <SectionLabel icon={DollarSign} label="Budget (per day)" color="text-emerald-500" />
+          <SectionLabel icon={DollarSign} label={t('Budget (per day)')} color="text-emerald-500" />
           <div className="grid grid-cols-3 gap-2 mb-3">
             {[
               {
@@ -409,8 +420,8 @@ function DestinationPanel({
                 key={key}
                 className={`rounded-xl border p-3 ${colors} ${highlight ? 'ring-2 ring-offset-1 ring-blue-400' : ''}`}
               >
-                <p className="text-xs font-semibold leading-tight mb-1">{label}</p>
-                <p className="text-xs leading-tight">{value || '—'}</p>
+                <p className="text-xs font-semibold leading-tight mb-1">{t(label)}</p>
+                <p className="text-xs leading-tight">{t(value) || '—'}</p>
               </div>
             ))}
           </div>
@@ -419,7 +430,7 @@ function DestinationPanel({
               {brief.transport_tips.map((tip, i) => (
                 <li key={i} className="text-xs text-gray-500 flex items-start gap-1.5">
                   <span className="text-blue-400 mt-0.5 flex-shrink-0">•</span>
-                  {tip}
+                  {t(tip)}
                 </li>
               ))}
             </ul>
@@ -430,7 +441,7 @@ function DestinationPanel({
       {/* Quick essentials */}
       {brief.quick_faq && (
         <div className="px-5 py-4">
-          <SectionLabel icon={HelpCircle} label="Quick essentials" color="text-gray-400" />
+          <SectionLabel icon={HelpCircle} label={t('Quick essentials')} color="text-gray-400" />
           <div className="space-y-2">
             {[
               { icon: '🛂', label: 'Visa & Entry', value: brief.quick_faq.visa },
@@ -442,9 +453,9 @@ function DestinationPanel({
               .map(({ icon, label, value }) => (
                 <div key={label} className="bg-gray-50 rounded-xl px-3 py-2.5">
                   <p className="text-xs font-semibold text-gray-800">
-                    {icon} {label}
+                    {icon} {t(label)}
                   </p>
-                  <p className="text-xs text-gray-600 mt-1 leading-relaxed">{value}</p>
+                  <p className="text-xs text-gray-600 mt-1 leading-relaxed">{t(value)}</p>
                 </div>
               ))}
           </div>
@@ -454,14 +465,13 @@ function DestinationPanel({
       {/* Disclaimer */}
       <div className="px-5 py-4">
         <p className="text-xs text-gray-600 italic leading-relaxed">
-          AI guidance is a planning aid only. Always verify visa requirements, safety advisories,
-          and entry rules through official government sources before travel.
+          {t('AI guidance is a planning aid only. Always verify visa requirements, safety advisories, and entry rules through official government sources before travel.')}
         </p>
       </div>
     </div>
   ) : (
     <div className="px-5 py-8 text-center text-gray-500 text-sm">
-      Failed to load travel brief. Please try again.
+      {t('Failed to load travel brief. Please try again.')}
     </div>
   )
 
@@ -470,7 +480,7 @@ function DestinationPanel({
     return (
       <div
         role="region"
-        aria-label="Destination planning panel"
+        aria-label={t('Destination planning panel')}
         className="destination-drawer bg-white shadow-2xl z-[90] overflow-hidden flex flex-col"
       >
         {/* Header */}
@@ -570,14 +580,14 @@ function DestinationPanel({
   return (
     <div
       role="region"
-      aria-label="Destination planning panel"
+      aria-label={t('Destination planning panel')}
       style={{ height: heightPx }}
       className="fixed bottom-0 left-0 right-0 bg-white rounded-t-3xl shadow-2xl z-[90] flex flex-col overflow-hidden transition-[height] duration-200 ease-out"
     >
       {/* Drag handle */}
       <button
         type="button"
-        aria-label="Expand or collapse destination panel"
+        aria-label={t('Expand or collapse destination panel')}
         aria-expanded={heightPx >= snapPx[1]}
         onClick={(e) => {
           if (e.detail > 0 && movedRef.current) {
@@ -966,12 +976,11 @@ function GlobePageContent() {
   const briefAbortRef = useRef(null)
   const geoAbortRef = useRef(null)
 
-  const briefKey = (d) => {
-    const name = normalize(d?.name)
-    const country = normalize(d?.country)
-    if (!name || name === 'finding place…' || name === 'finding place...') return null
-    return `brief:v5:${locale}:${name}|${country}|${d.lat}|${d.lng}`
-  }
+  useEffect(() => {
+    briefRequestId.current++
+    briefAbortRef.current?.abort()
+    setIsLoadingBrief(false)
+  }, [locale])
   const getCachedBrief = useCallback((key) => {
     const mem = briefCacheRef.current.get(key)
     if (mem && Date.now() - mem.ts < 86400000) return mem.data
@@ -1059,11 +1068,11 @@ function GlobePageContent() {
         setIsLoadingBrief(false)
         return
       }
-      const key = briefKey(destination)
+      const key = briefKey(destination, locale)
       if (!key) return
       const cached = getCachedBrief(key)
       if (cached) {
-        setBrief(cached)
+        setBrief({ ...cached, locale })
         setIsLoadingBrief(false)
         return
       }
@@ -1087,7 +1096,7 @@ function GlobePageContent() {
         const data = await response.json()
         if (data.mode !== 'ai') throw new Error('Brief unavailable')
         setCachedBrief(key, data)
-        if (id === briefRequestId.current) setBrief(data)
+        if (id === briefRequestId.current) setBrief({ ...data, locale })
       } catch {
         if (id === briefRequestId.current) {
           setBrief(local || fallbackBrief(destination.name))
@@ -1318,7 +1327,7 @@ function GlobePageContent() {
               <li key={i}>
                 <button onClick={() => chooseSearchResult(result)}>
                   {result.name}
-                  {result.country ? ', ' + result.country : ''} <small>· {result.kind}</small>
+                  {result.country ? ', ' + localizedCountry(result.country, locale) : ''} <small>· {t(result.kind)}</small>
                 </button>
               </li>
             ))}
@@ -1355,7 +1364,7 @@ function GlobePageContent() {
           {featuredDestinations.map((d) => (
             <button type="button" key={d.slug} onClick={() => handleMarkerClick(d)}>
               {d.name}
-              <small>{d.country}</small>
+              <small>{localizedCountry(d.country, locale)}</small>
             </button>
           ))}
         </div>
@@ -1436,7 +1445,7 @@ function GlobePageContent() {
               pointsTransitionDuration={0}
               pointLabel={(d) => {
                 const label = document.createElement('span')
-                label.textContent = [d.name, d.country].filter(Boolean).join(', ')
+                label.textContent = [d.name, localizedCountry(d.country, locale)].filter(Boolean).join(', ')
                 return label
               }}
               onPointClick={handleMarkerClick}
@@ -1467,7 +1476,11 @@ function GlobePageContent() {
           )}
           onChooseCity={chooseSearchResult}
           destination={selectedDestination}
-          brief={brief}
+          brief={
+            brief?.mode === 'ai' && brief.locale !== locale
+              ? curatedBriefFor(selectedDestination) || fallbackBrief(selectedDestination.name)
+              : brief
+          }
           isLoading={isLoadingBrief}
           tripContext={tripContext}
           onClose={() => {

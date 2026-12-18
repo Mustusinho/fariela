@@ -1,6 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { useLanguage } from '@/components/layout/LanguageProvider'
+import { localizedCountry } from '@/lib/language.mjs'
 
 function search(query) {
   return 'https://www.google.com/search?' + new URLSearchParams({ q: query })
@@ -12,7 +13,7 @@ export default function ActivityIdeas({ input, plan, enabled }) {
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
   const ideas = result?.locale === locale ? result.ideas : null
-  const place = [input.destination, input.country].filter(Boolean).join(', ')
+  const place = [input.destination, localizedCountry(input.country, locale)].filter(Boolean).join(', ')
   const dates = !input.flexible && input.startDate
       ? [input.startDate, input.endDate].filter(Boolean).join(' – ')
       : ''
