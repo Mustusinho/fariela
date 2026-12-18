@@ -4,11 +4,11 @@ The release target is the Fariela Vercel project connected to `Mustusinho/fariel
 
 ## Go-live sequence
 
-The default scope is the full Fariela release. The recommended first address is `https://femin-travel.vercel.app`, which is already assigned to the project. Treat a custom domain as a separate cutover once its DNS and TLS work.
+The default scope is the full Fariela release. Use a Fariela-branded origin and verify its ownership, routing and TLS before assigning production traffic. The former custom domain is no longer owned by Gio. It is retired from the launch plan.
 
 | Order | Owner | Status | Completion check |
 | --- | --- | --- | --- |
-| 1. Confirm public identity | Gio | Waiting | Approve the public contact inbox and first launch address. The preview inbox is separate from the public contact decision. |
+| 1. Confirm public identity | Gio and launch operator | Fariela name and public inbox approved | The approved support inbox is configured in Vercel. Confirm a Fariela-branded public origin and route it to the tested production build. |
 | 2. Connect production storage | Launch operator and account owner | Waiting on production credentials | Use a production Supabase project separate from preview. Apply the versioned schema, confirm role boundaries and configure retention and rate limiting. Test write, recovery and expiration with synthetic data. |
 | 3. Connect the launch integrations | Launch operator and account owner | Waiting on provider access | Bind the public Mapbox token to the confirmed origin and validate usage controls. Verify the AI model and budget if enabled. Confirm booking partner access before exposing in-app inventory. Dated provider links are ready. |
 | 4. Stage and test | Launch operator | Local-only build verified | The staged build uses the approved production settings. Check EN, ES and KA, the globe, local plan, PDF export, provider links and every enabled integration. Confirm the canonical address and expected indexing state. |
@@ -30,9 +30,9 @@ Enter secret values directly in Vercel Production. Keep preview credentials scop
 ### Verified baseline
 
 - The protected branch serves the current Fariela code, including recovery links in preview and dated stay searches. The local-only production build passed 23 unit tests and three focused browser journeys.
-- The current public alias serves `dd340ed`. Keep that deployment available for rollback. Vercel reports invalid DNS for both `femintravel.com` and `www.femintravel.com`.
-- Production lacks its own Supabase credentials, rate-limit salt and approved public contact. The shared legacy Mapbox setting does not establish a restricted production token.
-- If Gio opts into the public beta, set `FARIELA_PUBLIC_LOCAL_ONLY=true` on Production and stage that build. Its scope is Earth, local planning, PDF and provider search links. The production flag isolates AI, cloud saving, transactional email and analytics from inherited settings. Both release paths need the approved public contact and origin.
+- The legacy production alias serves `dd340ed`. Preserve the deployment for rollback. Detach the retired custom domain assignments from the Vercel project. Keep the legacy generated alias available until the Fariela replacement is ready.
+- The approved public contact is configured. Production still needs its own Supabase credentials and rate-limit salt. The shared legacy Mapbox setting does not establish a restricted production token.
+- If Gio opts into the public beta, set `FARIELA_PUBLIC_LOCAL_ONLY=true` on Production and stage that build. Its scope is Earth, local planning, PDF and provider search links. The production flag isolates AI, cloud saving, transactional email and analytics from inherited settings. Both release paths need the confirmed public origin.
 
 The [isolated preview runbook](ISOLATED_PREVIEW_SETUP.md) applies to Preview.
 

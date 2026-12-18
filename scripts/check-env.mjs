@@ -3,7 +3,7 @@ import nextEnv from '@next/env'
 nextEnv.loadEnvConfig(process.cwd(), false, { info() {}, error() {} })
 const errors = configErrors({ ...process.env, NODE_ENV: 'production' })
 if (errors.length) {
-  console.error('FeminTravel configuration:\n' + errors.map((e) => `- ${e}`).join('\n'))
+  console.error('Fariela configuration:\n' + errors.map((e) => `- ${e}`).join('\n'))
   process.exitCode = 1
 } else
   console.log(

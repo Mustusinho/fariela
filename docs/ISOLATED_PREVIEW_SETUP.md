@@ -1,4 +1,4 @@
-# Isolated FeminTravel preview setup
+# Isolated Fariela preview setup
 
 Work only on `feat/femintravel-production-v2`. The owner will configure the new Supabase project from its separate account. Do not access or modify the older inactive project, Production environment variables, `main`, or a production deployment.
 
@@ -26,7 +26,7 @@ The final list should show versions `20261002204904` and `20261002204956` locall
 
 ## Branch-specific Vercel variables
 
-In the existing FeminTravel Vercel project, select **Preview** and restrict each override to Git branch **`feat/femintravel-production-v2`**. Keep Production unchecked. Several legacy values currently span Production and Preview; they are not isolated test credentials. Do not copy those secrets into the new preview.
+In the existing Fariela Vercel project, select **Preview** and restrict each override to Git branch **`feat/femintravel-production-v2`**. Keep Production unchecked. Several legacy values currently span Production and Preview; they are not isolated test credentials. Do not copy those secrets into the new preview.
 
 | Variable expected by current code | Owner action |
 | --- | --- |
