@@ -30,7 +30,9 @@ export default function Header() {
     return () => document.removeEventListener('keydown', onKey)
   }, [open])
   return (
-    <header className={path === '/' ? 'site-header home-header' : 'site-header'}>
+    <header
+      className={`site-header${path === '/' ? ' home-header' : path === '/globe' ? ' explore-header' : ''}`}
+    >
       <div className="site-nav">
         <Brand />
         <nav aria-label={t('Main navigation')} className="desktop-nav">

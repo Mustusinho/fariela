@@ -33,11 +33,12 @@ export default function HomeGlobe() {
         preserveAspectRatio="none"
         aria-hidden="true"
       >
-        <path d="M0 0H82C-10 45 100 55 0 100Z" fill="var(--paper)" />
+        <path d="M0 0H82C-10 45 100 55 0 100Z" fill="var(--hero-paper)" />
       </svg>
       <Globe3D
         ref={globe}
         className="home-globe-canvas"
+        initialFill={0.88}
         htmlElementsData={heroPlaces}
         htmlElement={(place) => cityLabel(place, t('Barcelona, Spain'))}
         htmlTransitionDuration={0}

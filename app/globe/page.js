@@ -17,6 +17,7 @@ import {
   AlertTriangle,
   Clock,
   CheckCircle,
+  ArrowUpRight,
   ArrowRight,
   Star,
   HelpCircle
@@ -207,6 +208,18 @@ function DestinationPanel({
     <Link href={'/plan?' + params} className="btn-primary block text-center">
       {t(isRemoteArea && coordinates ? 'Plan from this pin' : 'Plan this trip')}
     </Link>
+  )
+  const { lat, lng } = destination
+  const streetMapLink = Number.isFinite(lat) && Number.isFinite(lng) && (
+    <a
+      href={`https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=16/${lat}/${lng}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="street-map-link"
+    >
+      {t('Open street map')}
+      <ArrowUpRight size={14} aria-hidden="true" />
+    </a>
   )
   const note =
     isRemoteArea && coordinates
@@ -495,7 +508,7 @@ function DestinationPanel({
             <>
               <div className="flex items-start gap-3 mb-2.5">
                 <div className="flex-1 min-w-0">
-                  <h2 className="text-2xl font-bold text-white leading-tight">{displayName}</h2>
+                  <h2 className="destination-title text-2xl text-white leading-tight">{displayName}</h2>
                   {subtitle && <p className="text-white/85 text-sm mt-0.5">{subtitle}</p>}
                 </div>
               </div>
@@ -503,6 +516,7 @@ function DestinationPanel({
                 <p className="text-white/75 text-xs font-medium mb-2.5">{tripContextLine}</p>
               )}
               <p className="text-xs text-gray-700 bg-white/90 rounded-xl p-2 mt-2">{note}</p>
+              {streetMapLink}
             </>
           )}
         </div>
@@ -619,12 +633,13 @@ function DestinationPanel({
           <>
             <div className="flex items-start gap-3">
               <div className="flex-1 min-w-0">
-                <h2 className="text-xl font-bold leading-tight">{displayName}</h2>
+                <h2 className="destination-title text-2xl leading-tight">{displayName}</h2>
                 {subtitle && <p className="text-gray-500 text-sm mt-0.5">{subtitle}</p>}
               </div>
             </div>
             {tripContextLine && <p className="text-gray-500 text-xs mt-1.5">{tripContextLine}</p>}
             <p className="text-xs text-gray-700 bg-white/90 rounded-xl p-2 mt-2">{note}</p>
+            {streetMapLink}
           </>
         )}
       </div>

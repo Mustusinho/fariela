@@ -459,7 +459,7 @@ test('mobile pin chat carries coordinates and closes without losing the pin', as
 })
 
 test('the Barcelona hero and language switcher preserve a trip draft on mobile', async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 800 })
+  await page.setViewportSize({ width: 360, height: 580 })
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext
     HTMLCanvasElement.prototype.getContext = function (type, ...args) {
@@ -471,10 +471,15 @@ test('the Barcelona hero and language switcher preserve a trip draft on mobile',
   await language.click({ trial: true })
   await language.selectOption('es')
   await expect(page.locator('html')).toHaveAttribute('lang', 'es')
+  await expect(page.locator('.home-globe-stage')).toBeInViewport({ ratio: 0.99 })
   const pin = page.getByRole('link', { name: 'Explorar Barcelona, España →' })
   await expect(pin).toHaveAttribute('href', '/globe?focus=barcelona')
   await pin.click()
   await expect(page.getByRole('heading', { name: 'Barcelona', exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Abrir mapa de calles' })).toHaveAttribute(
+    'href',
+    /^https:\/\/www\.openstreetmap\.org\/\?mlat=41\..*&mlon=2\..*#map=16\//
+  )
   await page.getByRole('link', { name: 'Planificar este viaje', exact: true }).click()
   await expect(page.getByLabel('Destino', { exact: true })).toHaveValue('Barcelona')
   await page.getByLabel('Duración').fill('4')

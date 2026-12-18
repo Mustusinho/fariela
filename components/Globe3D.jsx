@@ -46,7 +46,7 @@ class EarthBoundary extends Component {
   }
 }
 
-function configureEarth(globe, width, height) {
+function configureEarth(globe, width, height, initialFill) {
   const renderer = globe.renderer()
   const ratio = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(4000000 / (width * height)))
   renderer.setPixelRatio(ratio)
@@ -68,7 +68,7 @@ function configureEarth(globe, width, height) {
   controls.enableDamping = !window.matchMedia('(prefers-reduced-motion: reduce)').matches
   // Fit the whole sphere in the shorter side, including portrait screens.
   const halfField = Math.tan((globe.camera().fov * Math.PI) / 360) * Math.min(1, width / height)
-  const altitude = Math.hypot(1, 1 / (0.945 * halfField)) - 1
+  const altitude = Math.hypot(1, 1 / (initialFill * halfField)) - 1
   globe.pointOfView({ lat: 37, lng: 8, altitude }, 0)
 }
 
@@ -92,7 +92,7 @@ export function ZoomControls({ globe }) {
 }
 
 const Globe3D = forwardRef(function Globe3D(
-  { className = '', fallback, onBlocked, onGlobeReady, ...props },
+  { className = '', fallback, onBlocked, onGlobeReady, initialFill = 0.945, ...props },
   globeRef
 ) {
   const wrapRef = useRef(null)
@@ -184,7 +184,7 @@ const Globe3D = forwardRef(function Globe3D(
                 rendererConfig={{ antialias: true, alpha: true }}
                 onGlobeReady={() => {
                   if (!globeRef.current) return
-                  configureEarth(globeRef.current, size.width, size.height)
+                  configureEarth(globeRef.current, size.width, size.height, initialFill)
                   setReady(true)
                   onGlobeReady?.()
                 }}
