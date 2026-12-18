@@ -1,12 +1,24 @@
-# FeminTravel production launch checklist
+# Fariela production launch checklist
 
-Work stays on `feat/femintravel-production-v2`. `main` is untouched. Complete preview QA before considering an owner-approved production merge. No production deployment is authorized by this checklist.
+The release target is the Fariela Vercel project connected to `Mustusinho/fariela`. Stage a production build of the verified commit with production environment variables and confirm the assigned alias after publishing. Save the previous production deployment ID before moving any domain. Keep independent preview credentials and data.
 
-For the separate-account, owner-managed Supabase preview, follow [the exact isolated preview setup instructions](ISOLATED_PREVIEW_SETUP.md). The owner applies the migrations; the agent verifies the new deployed target after setup. Do not access the older inactive project.
+## Readiness checked on 2026-12-18
+
+| Item | Observed state | Release dependency |
+| --- | --- | --- |
+| Source | The protected branch serves `b7ecdcd` with local planning, dated stay searches and preview-only trip recovery. | Compare the production build SHA with the tested source. |
+| Domain | Vercel reports invalid DNS for both `femintravel.com` and `www.femintravel.com`. It reports valid DNS for `femin-travel.vercel.app`. | Resolve the intended production host and verify TLS and redirects. |
+| Contact | The contact inbox is scoped to the protected preview. | Set an inbox approved for public display. |
+| Database | The isolated preview project has both migrations. Production has no dedicated server credentials or rate-limit salt configured. | Connect production-only credentials, verify RLS and test recovery and retention. |
+| Maps and inventory | The shared Mapbox token lacks verified production restrictions. Booking handoff works with dates and guest counts. | Verify a production-origin Mapbox token and usage limits. In-app inventory requires a provider agreement and credentials. |
+
+A local-only public release is available through `FARIELA_PUBLIC_LOCAL_ONLY=true` on Production if the owner chooses that scope. It runs Earth, local planning, PDF and provider search links. It isolates AI, cloud saving, transactional email and analytics from existing credentials. Use the approved production origin and contact even in this mode. Test the public build in three languages before assigning the domain.
+
+The [isolated preview runbook](ISOLATED_PREVIEW_SETUP.md) applies only to preview. Keep its credentials and records separate.
 
 ## Environment and deployment
 
-- [ ] Create/link the owner-controlled Vercel project to `Mustusinho/femin-travel`. Use Next.js, Node 22, `yarn install --frozen-lockfile`, `yarn build` (see `vercel.json`).
+- [ ] Create/link the owner-controlled Vercel project to `Mustusinho/fariela`. Use Next.js, Node 22, `yarn install --frozen-lockfile`, `yarn build` (see `vercel.json`).
 - [ ] Use isolated preview credentials and a test database. Do not send test leads/messages to real customers.
 - [ ] For UI/checklist QA before live setup, set `FEMINTRAVEL_PREVIEW_CHECKLIST=true` on Vercel **Preview**, scoped to `feat/femintravel-production-v2`, and redeploy. Inherited provider credentials are disabled; no live AI, storage, email, analytics or external geocoding is exercised. Production ignores this flag. Remove the branch override only when the isolated live-preview integration checks below can be completed.
 - [ ] Copy names from `.env.example` into the appropriate Vercel environments; never commit actual values.
@@ -34,7 +46,7 @@ For the separate-account, owner-managed Supabase preview, follow [the exact isol
 
 ## AI and geocoding
 
-- [ ] Add an owner-provided `OPENAI_API_KEY` only after Supabase request protection works. Set `OPENAI_TRAVEL_MODEL` to an available JSON-capable model (default `gpt-4o-mini`). Configure provider budget alerts and spending limits.
+- [ ] Add an owner-provided `OPENAI_API_KEY` only after Supabase request protection works. Set `OPENAI_TRAVEL_MODEL` to an available JSON-capable model (current configured model `gpt-6-luna`). Configure provider budget alerts and spending limits.
 - [ ] Test genuine AI generation, valid ordered days, safe fallback on malformed output/timeout and provider failure. Calls use a 25-second timeout, bounded tokens, no automatic retries, one-hour process cache and in-flight deduplication.
 - [ ] Verify per-visitor limits (trip generation 6/hour, shared AI 12/hour, chat 30/hour) and global paid-AI cap (200/hour). These are ceilings, not a monetary spending guarantee. Outside Vercel, public request identities share a conservative bucket.
 - [ ] Keep `MAPBOX_MAPS_ENABLED=false` and omit `MAPBOX_PUBLIC_TOKEN` for no Mapbox calls. Confirm /api/capabilities shows maps:false and Earth → pin → plan works. See README for the optional metered mode, usage alerts and emergency shutdown.
@@ -79,4 +91,4 @@ For the separate-account, owner-managed Supabase preview, follow [the exact isol
 - [ ] Check desktop 1280/1440/1920 and mobile 360×800/390×844/430×932. Test sheet expand/drag/close/scroll, keyboard-only planning, reduced motion and a browser without WebGL. Automated emulation does not replace actual iOS/Android touch-device QA.
 - [ ] Inspect mobile results, footer, forms, visible errors and image loading. Review automated WCAG findings and perform screen-reader testing manually.
 - [ ] Configure the production domain/DNS/TLS in the owner account, approve actual privacy/contact information and complete provider integration QA.
-- [ ] Only after verified preview and owner approval consider the production merge/deploy. Keep a rollback commit and database backup; no destructive reset is needed.
+- [ ] Verify the staged production build and record the deployment used for rollback. Promote the tested build after its public scope and host are confirmed.

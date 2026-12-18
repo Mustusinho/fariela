@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { suggestPlanChanges, applyPlanChanges } from '../lib/plan-suggestions.mjs'
-import { readConfig } from '../lib/config.mjs'
+import { readConfig, configErrors } from '../lib/config.mjs'
 import { datedStayLink } from '../lib/booking.mjs'
 import { checklistPlan } from '../lib/trip-fallback.mjs'
 import { tripSchema, planSchema } from '../lib/validation.mjs'
@@ -133,4 +133,27 @@ test('dated hotel search preserves approved attribution and rejects invalid or s
     )
   }
   assert.equal(datedStayLink(destination, trip, today).affiliate, false)
+})
+
+test('local-only production ignores inherited integrations and still requires public contact and origin', () => {
+  const env = {
+    VERCEL_ENV: 'production',
+    NODE_ENV: 'production',
+    FARIELA_PUBLIC_LOCAL_ONLY: 'true',
+    OPENAI_API_KEY: 'test',
+    SUPABASE_URL: 'https://test.invalid',
+    RESEND_API_KEY: 'test',
+    EMAIL_FROM: 'test@example.invalid',
+    NEXT_PUBLIC_ANALYTICS_ENABLED: 'true',
+    NEXT_PUBLIC_APP_URL: 'https://fariela.example',
+    NEXT_PUBLIC_CONTACT_EMAIL: 'owner@example.invalid'
+  }
+  const config = readConfig(env)
+  for (const key of ['ai', 'storage', 'tripStorage', 'email', 'analytics'])
+    assert.equal(config[key], false, key)
+  assert.deepEqual(configErrors(env), [])
+  assert.equal(configErrors({ ...env, FARIELA_PUBLIC_LOCAL_ONLY: 'false' }).length > 0, true)
+  assert.equal(configErrors({ ...env, NEXT_PUBLIC_APP_URL: '' }).length > 0, true)
+  assert.equal(configErrors({ ...env, NEXT_PUBLIC_CONTACT_EMAIL: '' }).length > 0, true)
+  assert.equal(readConfig({ ...env, VERCEL_ENV: 'preview' }).publicLocalOnly, false)
 })

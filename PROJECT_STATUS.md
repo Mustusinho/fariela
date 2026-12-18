@@ -10,4 +10,6 @@
 
 **Previously verified** — Barcelona airplane, local itinerary suggestions with undo, EN/ES/KA print and server-rendered language URLs. Existing preview AI is opt-in. Email, leads, analytics and external geocoding remain disabled.
 
-**Next** — Confirm the preview recovery link with an isolated test trip. Maps still need the restricted branch-only token and account usage review before selecting a larger allowance. In-app inventory needs managed partner access. Schedule the existing retention cleanup before public release. See [Preview setup](docs/ISOLATED_PREVIEW_SETUP.md).
+**Production preflight** — The existing production deployment is `dd340ed` on `femin-travel.vercel.app`. Vercel reports invalid DNS for both custom-domain variants. Production lacks its own Supabase credentials, rate-limit salt and approved public contact. The local-only production build passed 23 unit tests and three focused browser journeys. Its provider isolation is enabled only by a production flag.
+
+**Next** — Confirm public scope and contact. For full release, provision separate production storage, verify retention and usage limits, and check the restricted production Mapbox token and partner access. Use [the launch checklist](docs/PRODUCTION_LAUNCH_CHECKLIST.md) to stage and verify the candidate before switching the public alias.
