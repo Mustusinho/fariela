@@ -1,6 +1,7 @@
 'use client'
 
 import { Component, forwardRef, useEffect, useRef, useState } from 'react'
+import { useLanguage } from '@/components/layout/LanguageProvider'
 import { Plus, Minus } from 'lucide-react'
 
 // This wrapper prevents iOS Safari from crashing by polyfilling WebGPU enums
@@ -73,6 +74,7 @@ function configureEarth(globe, width, height, initialFill) {
 }
 
 export function ZoomControls({ globe }) {
+  const { t } = useLanguage()
   function zoom(factor) {
     const api = globe.current
     if (!api) return
@@ -81,10 +83,10 @@ export function ZoomControls({ globe }) {
   }
   return (
     <div className="earth-zoom">
-      <button type="button" aria-label="Zoom in" onClick={() => zoom(0.7)}>
+      <button type="button" aria-label={t('Zoom in')} onClick={() => zoom(0.7)}>
         <Plus size={21} />
       </button>
-      <button type="button" aria-label="Zoom out" onClick={() => zoom(1 / 0.7)}>
+      <button type="button" aria-label={t('Zoom out')} onClick={() => zoom(1 / 0.7)}>
         <Minus size={21} />
       </button>
     </div>
@@ -95,6 +97,7 @@ const Globe3D = forwardRef(function Globe3D(
   { className = '', fallback, onBlocked, onGlobeReady, initialFill = 0.945, ...props },
   globeRef
 ) {
+  const { t } = useLanguage()
   const wrapRef = useRef(null)
   const [size, setSize] = useState({ width: 0, height: 0 })
   const [Globe, setGlobe] = useState(null)
@@ -163,7 +166,7 @@ const Globe3D = forwardRef(function Globe3D(
     <div ref={wrapRef} className={className + ' earth-surface'} data-ready={ready && !blocked}>
       {!ready && !blocked && (
         <span className="earth-loader" role="status">
-          Loading Earth…
+          {t('Loading Earth…')}
         </span>
       )}
       {blocked

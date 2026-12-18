@@ -1,6 +1,7 @@
 'use client'
 
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react'
+import { useLanguage } from '@/components/layout/LanguageProvider'
 import 'mapbox-gl/dist/mapbox-gl.css'
 
 const styles = {
@@ -23,6 +24,7 @@ const ExploreMap = forwardRef(function ExploreMap(
   },
   ref
 ) {
+  const { t } = useLanguage()
   const containerRef = useRef(null)
   const mapRef = useRef(null)
   const mapboxRef = useRef(null)
@@ -191,7 +193,7 @@ const ExploreMap = forwardRef(function ExploreMap(
       const element = marker.getElement()
       element.setAttribute('role', 'button')
       element.setAttribute('tabindex', '0')
-      element.setAttribute('aria-label', 'Explore ' + destination.name)
+      element.setAttribute('aria-label', t('Explore {place}', { place: t(destination.name) }))
       const select = (event) => {
         event.stopPropagation()
         callbacksRef.current.onDestinationClick(destination)
@@ -215,7 +217,7 @@ const ExploreMap = forwardRef(function ExploreMap(
       markersRef.current.forEach((marker) => marker.remove())
       markersRef.current = []
     }
-  }, [destinations, selectedDestination, showMarkers, ready])
+  }, [destinations, selectedDestination, showMarkers, ready, t])
 
   useEffect(() => {
     const map = mapRef.current
@@ -235,13 +237,13 @@ const ExploreMap = forwardRef(function ExploreMap(
 
   return (
     <div className="absolute inset-0">
-      <div ref={containerRef} className="h-full w-full" aria-label="Interactive travel globe" />
+      <div ref={containerRef} className="h-full w-full" aria-label={t('Interactive Earth')} />
       {!ready && (
         <p
           role="status"
           className="absolute bottom-16 left-4 z-30 rounded-xl bg-white px-4 py-2 text-sm"
         >
-          Loading the globe…
+          {t('Loading Earth…')}
         </p>
       )}
     </div>

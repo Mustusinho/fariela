@@ -13,12 +13,19 @@ export default function ActivityIdeas({ input, plan, enabled }) {
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
   const ideas = result?.locale === locale ? result.ideas : null
-  const place = [input.destination, localizedCountry(input.country, locale)].filter(Boolean).join(', ')
-  const dates = !input.flexible && input.startDate
+  const place = [t(input.destination), localizedCountry(input.country, locale)]
+    .filter(Boolean)
+    .join(', ')
+  const dates =
+    !input.flexible && input.startDate
       ? [input.startDate, input.endDate].filter(Boolean).join(' – ')
       : ''
-  const searchTerms = locale === 'es' ? 'horario entradas sitio oficial' : locale === 'ka'
-    ? 'სამუშაო საათები ბილეთები ოფიციალური საიტი' : 'opening hours tickets official website'
+  const searchTerms =
+    locale === 'es'
+      ? 'horario entradas sitio oficial'
+      : locale === 'ka'
+        ? 'სამუშაო საათები ბილეთები ოფიციალური საიტი'
+        : 'opening hours tickets official website'
 
   async function getIdeas() {
     if (busy) return
@@ -52,24 +59,65 @@ export default function ActivityIdeas({ input, plan, enabled }) {
     }
   }
 
-  return <section className="result-section my-6">
-    <h2>{t('What to do and when')}</h2>
-    <p>{t('Activity ideas for {place}', { place })}{dates && ' · ' + dates}</p>
-    <p className="text-sm mt-2">{t('Suggested timing only. Check opening hours, tickets and transport with the venue or operator for your dates.')}</p>
-    {enabled && !ideas && <button type="button" className="btn-primary mt-3" disabled={busy} onClick={getIdeas}>
-      {t(busy ? 'Finding ideas…' : 'Get activity suggestions')}
-    </button>}
-    {failed && <p role="status" className="mt-3">{t('Suggestions are unavailable right now. Your itinerary is still ready.')}</p>}
-    {ideas && <ol className="mt-4 grid sm:grid-cols-2 gap-3" aria-live="polite">
-      {ideas.map((idea, i) => <li className="rounded-xl border p-4" key={i}>
-        <p className="eyebrow">{t('Day {n} · {period}', { n: idea.day, period: t(idea.period) })}</p>
-        <h3 className="font-bold my-2">{idea.name}</h3>
-        <p>{idea.reason}</p>
-        <p className="text-sm mt-2"><strong>{t('Backup idea')}:</strong> {idea.backup}</p>
-        <p className="text-xs mt-2">{t(dates ? 'Availability not checked for your dates' : 'Availability not checked')}</p>
-        <a className="underline inline-block mt-2 text-sm" target="_blank" rel="noopener noreferrer" href={search([idea.name, place, searchTerms].join(' '))}>{t('Check hours and tickets ↗')}</a>
-      </li>)}
-    </ol>}
-    {(!ideas || !enabled) && <a className="underline block mt-3" target="_blank" rel="noopener noreferrer" href={search([place, dates, input.interests.join(' '), searchTerms].join(' '))}>{t('Search activities for this trip ↗')}</a>}
-  </section>
+  return (
+    <section className="result-section my-6">
+      <h2>{t('What to do and when')}</h2>
+      <p>
+        {t('Activity ideas for {place}', { place })}
+        {dates && ' · ' + dates}
+      </p>
+      <p className="text-sm mt-2">
+        {t(
+          'Suggested timing only. Check opening hours, tickets and transport with the venue or operator for your dates.'
+        )}
+      </p>
+      {enabled && !ideas && (
+        <button type="button" className="btn-primary mt-3" disabled={busy} onClick={getIdeas}>
+          {t(busy ? 'Finding ideas…' : 'Get activity suggestions')}
+        </button>
+      )}
+      {failed && (
+        <p role="status" className="mt-3">
+          {t('Suggestions are unavailable right now. Your itinerary is still ready.')}
+        </p>
+      )}
+      {ideas && (
+        <ol className="mt-4 grid sm:grid-cols-2 gap-3" aria-live="polite">
+          {ideas.map((idea, i) => (
+            <li className="rounded-xl border p-4" key={i}>
+              <p className="eyebrow">
+                {t('Day {n} · {period}', { n: idea.day, period: t(idea.period) })}
+              </p>
+              <h3 className="font-bold my-2">{idea.name}</h3>
+              <p>{idea.reason}</p>
+              <p className="text-sm mt-2">
+                <strong>{t('Backup idea')}:</strong> {idea.backup}
+              </p>
+              <p className="text-xs mt-2">
+                {t(dates ? 'Availability not checked for your dates' : 'Availability not checked')}
+              </p>
+              <a
+                className="underline inline-block mt-2 text-sm"
+                target="_blank"
+                rel="noopener noreferrer"
+                href={search([idea.name, place, searchTerms].join(' '))}
+              >
+                {t('Check hours and tickets ↗')}
+              </a>
+            </li>
+          ))}
+        </ol>
+      )}
+      {(!ideas || !enabled) && (
+        <a
+          className="underline block mt-3"
+          target="_blank"
+          rel="noopener noreferrer"
+          href={search([place, dates, input.interests.join(' '), searchTerms].join(' '))}
+        >
+          {t('Search activities for this trip ↗')}
+        </a>
+      )}
+    </section>
+  )
 }

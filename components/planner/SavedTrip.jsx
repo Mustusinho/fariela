@@ -1,7 +1,10 @@
 'use client'
+import Link from 'next/link'
+import { useLanguage } from '@/components/layout/LanguageProvider'
 import { useEffect, useState } from 'react'
 import TripResult from './TripResult'
 export default function SavedTrip({ token }) {
+  const { t, locale } = useLanguage()
   const [trip, setTrip] = useState(null),
     [error, setError] = useState(''),
     [cap, setCap] = useState({})
@@ -27,19 +30,19 @@ export default function SavedTrip({ token }) {
   if (error)
     return (
       <>
-        <h1>Trip unavailable</h1>
-        <p role="alert">{error}</p>
-        <a href="/plan" className="btn-primary inline-block mt-6">
-          Plan a new trip
-        </a>
+        <h1>{t('Trip unavailable')}</h1>
+        <p role="alert">{t(error)}</p>
+        <Link href="/plan" className="btn-primary inline-block mt-6">
+          {t('Plan a new trip')}
+        </Link>
       </>
     )
-  if (!trip) return <p role="status">Loading your saved trip…</p>
+  if (!trip) return <p role="status">{t('Loading your saved trip…')}</p>
   return (
     <>
-      <h1>Your {trip.preferences.destination} trip</h1>
+      <h1>{t('Your {place} trip', { place: t(trip.preferences.destination) })}</h1>
       <p className="text-sm mb-5">
-        Available until {new Date(trip.expires_at).toLocaleDateString('en-GB')}.
+        {t('Available until {date}.', { date: new Date(trip.expires_at).toLocaleDateString(locale === 'en' ? 'en-GB' : locale) })}
       </p>
       <TripResult
         plan={trip.plan}

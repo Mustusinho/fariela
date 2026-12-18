@@ -1709,3 +1709,173 @@ button:disabled {
     min-width: 0;
   }
 }
+
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  /* Tie the sheet to actual flight frames, including a slow first module load. */
+  .arrival-sheet {
+    max-height: 100dvh;
+    transition-property: height, max-height;
+    transition-duration: 200ms, 400ms;
+  }
+  .explore-scene:has(canvas[data-flight]) + .arrival-sheet {
+    transition-duration: 200ms, 0ms;
+    max-height: 40dvh;
+  }
+}
+
+html[lang='ka'] :is(.destination-copy, .trust-footer, .home-final, .page-shell, .free-kit-page) {
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+}
+
+.plan-suggestions {
+  margin: 1.5rem 0 2rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid #ded5f5;
+  border-radius: 1.125rem;
+  background: #f7f3ff;
+}
+
+.plan-suggestions h2 {
+  font-size: clamp(1.25rem, 3vw, 1.5rem);
+  font-weight: 750;
+}
+
+.plan-suggestions > p {
+  margin-top: 0.375rem;
+  font-size: 0.9375rem;
+}
+
+.suggestion-list {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.suggestion-card {
+  background: #fff;
+  border: 1px solid #ded5f5;
+  border-radius: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.suggestion-card summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+}
+
+.suggestion-card summary::-webkit-details-marker {
+  display: none;
+}
+
+.suggestion-card summary::after {
+  content: '+';
+  color: #603ac4;
+  font-size: 1.2rem;
+}
+
+.suggestion-card[open] summary::after {
+  content: '−';
+}
+
+.suggestion-card summary small {
+  display: block;
+  color: #53506a;
+}
+
+.suggestion-card .suggestion-status {
+  margin-inline-start: auto;
+  color: #005c56;
+}
+
+.suggestion-body {
+  padding: 0 1rem 1rem;
+  font-size: 0.9375rem;
+}
+
+.suggestion-comparison {
+  display: grid;
+  gap: 0.625rem;
+  margin-top: 0.75rem;
+}
+
+.suggestion-comparison > div {
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  background: #f5f6fa;
+}
+
+.suggestion-comparison > div:last-child {
+  background: #edf9f5;
+}
+
+.suggestion-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.suggestion-actions button {
+  min-height: 44px;
+  padding: 0.5rem 0.875rem;
+  font-size: 0.875rem;
+}
+
+@media (min-width: 720px) {
+  .suggestion-comparison {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media print {
+  .trip-result .page-intro {
+    margin: 0.75rem 0;
+    font-size: 11pt;
+    line-height: 1.45;
+  }
+
+  .trip-result .result-banner,
+  .trip-result .day-card,
+  .trip-result .result-section {
+    padding: 0.65rem 0.85rem;
+    border-radius: 0.5rem;
+  }
+
+  .trip-result .result-title {
+    font-size: 17pt;
+    margin: 0.65rem 0;
+  }
+
+  .trip-result .itinerary {
+    display: block;
+  }
+
+  .trip-result .day-card,
+  .trip-result .result-section {
+    margin: 0 0 0.65rem;
+  }
+
+  .trip-result .day-card h3,
+  .trip-result .result-section h2 {
+    font-size: 13pt;
+    margin: 0.2rem 0 0.45rem;
+  }
+
+  .trip-result .day-card h4 {
+    margin: 0.45rem 0 0.15rem;
+    font-size: 9.5pt;
+  }
+
+  .trip-result .day-card p,
+  .trip-result .result-section :is(li, p),
+  .trip-result .result-banner p {
+    color: #24213c;
+    font-size: 10.5pt;
+    line-height: 1.45;
+  }
+}

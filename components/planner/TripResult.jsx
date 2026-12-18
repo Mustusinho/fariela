@@ -2,7 +2,7 @@
 import ActivityIdeas from './ActivityIdeas'
 import { useLanguage } from '@/components/layout/LanguageProvider'
 import { useState } from 'react'
-import Link from 'next/link'
+import Link from '@/components/layout/SiteLink'
 import BookingCTAs from '@/components/BookingCTAs'
 import LeadCapture from '@/components/LeadCapture'
 import { trackEvent } from '@/lib/events'
@@ -10,6 +10,8 @@ export default function TripResult({
   plan,
   input,
   mode,
+  local = false,
+  suggestions = null,
   capabilities = {},
   existingToken,
   existingId
@@ -19,9 +21,11 @@ export default function TripResult({
     [busy, setBusy] = useState(false),
     [status, setStatus] = useState(''),
     [emailStatus, setEmailStatus] = useState(''),
-    [tripId, setTripId] = useState(existingId)
+    [tripId, setTripId] = useState(existingId),
+    [savedPlan, setSavedPlan] = useState(null)
+  const changedSinceSave = Boolean(local && token && savedPlan !== JSON.stringify(plan))
   async function save() {
-    if (busy || token) return
+    if (busy || (token && !changedSinceSave)) return
     setBusy(true)
     setStatus('')
     try {
@@ -32,6 +36,7 @@ export default function TripResult({
       })
       const b = await r.json()
       if (!r.ok) throw new Error(b.error)
+      setSavedPlan(JSON.stringify(plan))
       setToken(b.token)
       setTripId(b.id)
       setStatus('Trip saved for 30 days. Keep the recovery link.')
@@ -85,22 +90,29 @@ export default function TripResult({
     ['Check before booking', 'verification']
   ]
   return (
-    <div>
+    <div className="trip-result">
       <div className="result-banner">
         <span className="eyebrow">
           {t(mode === 'ai' ? 'AI-generated suggestions' : 'Personalized preparation checklist')}
         </span>
         <p>
-          {mode === 'ai'
-            ? t('These suggestions have not been checked against live sources.')
-            : t('Destination-specific AI suggestions are unavailable. This framework reflects your choices and uses general preparation guidance.')}{' '}
+          {local
+            ? t(
+                'Built on this device using your preferences and available guide notes. Check current details before booking.'
+              )
+            : mode === 'ai'
+              ? t('These suggestions have not been checked against live sources.')
+              : t(
+                  'Destination-specific AI suggestions are unavailable. This framework reflects your choices and uses general preparation guidance.'
+                )}{' '}
           {t('No safety rating or live prices are provided.')}
         </p>
       </div>
       <p className="page-intro mt-6">{plan.overview}</p>
+      {suggestions}
       <div className="result-layout">
         <section>
-          <h2 className="result-title">{t("Your days, thoughtfully arranged")}</h2>
+          <h2 className="result-title">{t('Your days, thoughtfully arranged')}</h2>
           <div className="itinerary">
             {plan.days.map((d) => (
               <article key={d.day} className="day-card">
@@ -121,24 +133,39 @@ export default function TripResult({
           </div>
         </section>
         <aside className="result-sidebar">
-          <h2>{t("Keep your plan")}</h2>
-          {capabilities.save && !token && (
+          <h2>{t('Keep your plan')}</h2>
+          {capabilities.save && (!token || changedSinceSave) && (
             <>
               <p>
-                {t('Save an anonymous recovery link for 30 days. Anyone with the link can view the plan. Avoid private details.')}
+                {t(
+                  'Save an anonymous recovery link for 30 days. Anyone with the link can view the plan. Avoid private details.'
+                )}
               </p>
               <button className="btn-primary w-full mt-4" disabled={busy} onClick={save}>
-                {t(busy ? 'Saving…' : 'Save & get recovery link')}
+                {t(
+                  busy
+                    ? 'Saving…'
+                    : changedSinceSave
+                      ? 'Save updated copy'
+                      : 'Save & get recovery link'
+                )}
               </button>
             </>
           )}
           {!capabilities.save && !token && (
             <p>
-              {t('Cloud saving is unavailable on this deployment. This planner draft stays in the current browser tab. You can print or download the plan.')}
+              {t(
+                'Cloud saving is unavailable on this deployment. This planner draft stays in the current browser tab. You can print or download the plan.'
+              )}
             </p>
           )}
           {token && (
             <>
+              {changedSinceSave && (
+                <p className="mt-4">
+                  {t('This recovery link opens an earlier version of your plan.')}
+                </p>
+              )}
               <label className="field-label mt-4">
                 {t('Recovery link')}
                 <input
@@ -163,7 +190,9 @@ export default function TripResult({
                       required
                     />
                   </label>
-                  <p className="text-xs">{t('One-time delivery only; no marketing subscription.')}</p>
+                  <p className="text-xs">
+                    {t('One-time delivery only; no marketing subscription.')}
+                  </p>
                   <button className="btn-secondary" disabled={emailStatus === 'Sending…'}>
                     {t('Send trip link')}
                   </button>
@@ -176,17 +205,17 @@ export default function TripResult({
             {t(status)}
           </p>
           <button className="underline text-sm mt-4" onClick={() => window.print()}>
-            {t("Print / save as PDF")}
+            {t('Print / save as PDF')}
           </button>
           <Link href="/globe" className="block mt-5 text-sm underline">
-            {t("Explore the globe")}
+            {t('Explore the globe')}
           </Link>
           <Link href="/free-kit" className="block mt-3 text-sm underline">
-            {t("Open general planning kit")}
+            {t('Open general planning kit')}
           </Link>
         </aside>
       </div>
-      <ActivityIdeas input={input} plan={plan} enabled={capabilities.ai === true} />
+      <ActivityIdeas input={input} plan={plan} enabled={!local && capabilities.ai === true} />
       <div className="result-sections">
         {sections.map(([title, key]) => (
           <section className="result-section" key={key}>
@@ -200,14 +229,16 @@ export default function TripResult({
         ))}
       </div>
       <section className="result-section my-6">
-        <h2>{t("Budget overview")}</h2>
+        <h2>{t('Budget overview')}</h2>
         <p>{plan.budget}</p>
         <p className="text-xs text-gray-600 mt-3">
-          {t('Estimates and preferences are planning guidance. Obtain current quotes before booking.')}
+          {t(
+            'Estimates and preferences are planning guidance. Obtain current quotes before booking.'
+          )}
         </p>
       </section>
       <section className="result-section my-6 print:hidden">
-        <h2>{t("Book your trip")}</h2>
+        <h2>{t('Book your trip')}</h2>
         <BookingCTAs
           destination={{ name: input.destination, country: input.country }}
           placement="trip_result"

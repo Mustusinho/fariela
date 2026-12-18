@@ -23,7 +23,7 @@ export default function PinGuide({ place, brief, onAsk }) {
   const city = nearby[0]
   const airport = airports[0]
   const clock = localTime(timeZone, locale)
-  const base = isRemoteArea ? city?.name || t('a confirmed town') : name
+  const base = isRemoteArea ? city?.name || t('a confirmed town') : t(name)
   const distance = (km) =>
     km < 1 ? t('under 1 km') : t('{distance} km', { distance: Math.round(km) })
   const arrival = airport
@@ -54,7 +54,7 @@ export default function PinGuide({ place, brief, onAsk }) {
             )
           : t('Zoom in or search for a nearby town before planning a route.'))
       : brief.mode === 'checklist'
-        ? t('Start in {place}.', { place: [name, localizedCountry(country, locale)].filter(Boolean).join(', ') }) +
+        ? t('Start in {place}.', { place: [t(name), localizedCountry(country, locale)].filter(Boolean).join(', ') }) +
           ' ' +
           (city
             ? t(

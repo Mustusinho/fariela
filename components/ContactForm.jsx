@@ -1,4 +1,6 @@
 'use client'
+import Link from 'next/link'
+import { Copy } from '@/components/layout/LanguageProvider'
 import { useState } from 'react'
 import { trackEvent } from '@/lib/events'
 export default function ContactForm() {
@@ -35,7 +37,7 @@ export default function ContactForm() {
         ['subject', 'Subject', 'text', 120]
       ].map(([name, label, type, max]) => (
         <label key={name} className="field-label">
-          {label}
+          <Copy>{label}</Copy>
           <input
             name={name}
             type={type}
@@ -47,7 +49,7 @@ export default function ContactForm() {
         </label>
       ))}
       <label className="field-label">
-        Message
+        <Copy>Message</Copy>
         <textarea
           name="message"
           className="input-femin"
@@ -58,20 +60,20 @@ export default function ContactForm() {
         />
       </label>
       <label className="honeypot" aria-hidden="true">
-        Website
+        <Copy>Website</Copy>
         <input name="website" tabIndex={-1} autoComplete="off" />
       </label>
       <p className="text-sm">
-        We use your details to respond to this message. See our{' '}
-        <a href="/privacy" className="underline">
-          Privacy Policy
-        </a>
+        <Copy>We use your details to respond to this message. See our</Copy>{' '}
+        <Link href="/privacy" className="underline">
+          <Copy>Privacy Policy</Copy>
+        </Link>
         .
       </p>
       <button className="btn-primary" disabled={busy || sent}>
-        {busy ? 'Sending…' : sent ? 'Message accepted' : 'Send message'}
+        <Copy>{busy ? 'Sending…' : sent ? 'Message accepted' : 'Send message'}</Copy>
       </button>
-      <p role="status">{message}</p>
+      <p role="status"><Copy>{message}</Copy></p>
     </form>
   )
 }

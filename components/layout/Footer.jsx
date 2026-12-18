@@ -1,6 +1,6 @@
 import { Copy } from '@/components/layout/LanguageProvider'
 import Brand from './Brand'
-import Link from 'next/link'
+import Link from '@/components/layout/SiteLink'
 import { socialLinks } from '@/lib/config.mjs'
 export default function Footer() {
   const socials = socialLinks()
@@ -9,8 +9,8 @@ export default function Footer() {
       <div className="footer-grid">
         <div>
           <Brand />
-          <p>Pick a place. Make it a trip.</p>
-          <p>Explore destinations, plan your days and take a checklist with you.</p>
+          <p><Copy>Pick a place. Make it a trip.</Copy></p>
+          <p><Copy>Explore destinations, plan your days and take a checklist with you.</Copy></p>
         </div>
         <div>
           <h2><Copy>Plan</Copy></h2>
@@ -32,7 +32,7 @@ export default function Footer() {
           <Link href="/contact"><Copy>Contact</Copy></Link>
           {socials.length > 0 && (
             <>
-              <h2 className="mt-6">Follow Fariela</h2>
+              <h2 className="mt-6"><Copy>Follow Fariela</Copy></h2>
               {socials.map((s) => (
                 <a
                   key={s.label}
@@ -48,7 +48,7 @@ export default function Footer() {
           )}
         </div>
         <div>
-          <h2>Legal &amp; support</h2>
+          <h2><Copy>Legal &amp; support</Copy></h2>
           {[
             ['Privacy Policy', '/privacy'],
             ['Terms of Use', '/terms'],
@@ -64,12 +64,12 @@ export default function Footer() {
       </div>
       <div className="footer-notes">
         <p>
-          AI guidance is planning assistance. Verify entry requirements, travel advisories,
-          schedules and health guidance with official sources before booking.
+          <Copy>AI guidance is planning assistance. Verify entry requirements, travel advisories,
+          schedules and health guidance with official sources before booking.</Copy>
         </p>
         <p>
-          Some booking links may be affiliate links. Where configured, Fariela may earn a
-          commission. Links are labelled so you can tell.
+          <Copy>Some booking links may be affiliate links. Where configured, Fariela may earn a
+          commission. Links are labelled so you can tell.</Copy>
         </p>
         <p>© {new Date().getFullYear()} Fariela</p>
       </div>

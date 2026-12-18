@@ -476,7 +476,9 @@ test('mobile pin chat carries coordinates and closes without losing the pin', as
   await expect(page.getByRole('link', { name: 'Plan from this pin' })).toBeInViewport()
 })
 
-test('the Barcelona hero and language switcher preserve a trip draft on mobile', async ({ page }) => {
+test('the Barcelona hero and language switcher preserve a trip draft on mobile', async ({
+  page
+}) => {
   await page.setViewportSize({ width: 360, height: 580 })
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext
@@ -521,7 +523,9 @@ test('the Barcelona hero and language switcher preserve a trip draft on mobile',
   await expect(page.getByLabel('Destination', { exact: true })).toHaveValue('Barcelona')
 })
 
-test('a language switch updates a checklist and its print copy without a new request', async ({ page }) => {
+test('a language switch updates a checklist and its print copy without a new request', async ({
+  page
+}) => {
   const requests = []
   page.on('request', (request) => {
     if (new URL(request.url()).pathname === '/api/trips/generate') requests.push(request)
@@ -535,19 +539,34 @@ test('a language switch updates a checklist and its print copy without a new req
   await expect(page.getByText(/Lista de preparación para Barcelona/)).toBeVisible()
   await page.emulateMedia({ media: 'print' })
   await expect(page.getByText('Ideas de actividades en Barcelona, España')).toBeVisible()
-  await expect(page.getByText(/Las estimaciones y preferencias sirven para planificar/)).toBeVisible()
+  await expect(
+    page.getByText(/Las estimaciones y preferencias sirven para planificar/)
+  ).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Reserva tu viaje' })).toBeHidden()
   await expect(page.getByText(/Estimates and preferences are planning guidance/)).toHaveCount(0)
   expect(requests).toHaveLength(1)
 })
 
-test('trip activity suggestions require a click and do not claim live availability', async ({ page }) => {
+test('trip activity suggestions require a click and do not claim live availability', async ({
+  page
+}) => {
   let activityRequests = 0
   await page.route('**/api/capabilities', (route) => route.fulfill({ json: { ai: true } }))
   await page.route('**/api/trips/activities', (route) => {
     activityRequests++
     return route.fulfill({
-      json: { mode: 'ai', ideas: [{ name: 'Museu do Azulejo', day: 1, period: 'Morning', reason: 'Ceramic art', backup: 'See local architecture' }] }
+      json: {
+        mode: 'ai',
+        ideas: [
+          {
+            name: 'Museu do Azulejo',
+            day: 1,
+            period: 'Morning',
+            reason: 'Ceramic art',
+            backup: 'See local architecture'
+          }
+        ]
+      }
     })
   })
   await page.goto('/plan?destination=Lisbon')
@@ -558,6 +577,122 @@ test('trip activity suggestions require a click and do not claim live availabili
   expect(activityRequests).toBe(0)
   await page.getByRole('button', { name: 'Get activity suggestions' }).click()
   await expect(page.getByText('Availability not checked', { exact: true })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Check hours and tickets' })).toHaveAttribute('href', /^https:\/\/www\.google\.com\/search\?/)
+  await expect(page.getByRole('link', { name: 'Check hours and tickets' })).toHaveAttribute(
+    'href',
+    /^https:\/\/www\.google\.com\/search\?/
+  )
   expect(activityRequests).toBe(1)
+})
+
+test('Georgian cards, footer, destination and travel kit follow language changes', async ({
+  page
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  const language = page.locator('select.language-select').first()
+  await language.selectOption('ka')
+  const card = page.locator('.destination-card').filter({ hasText: 'ტოკიო' }).first()
+  await expect(card).toContainText('იაპონია')
+  await expect(card).toContainText('გადახედვა')
+  await expect(page.locator('footer')).toContainText('იურიდიული ინფორმაცია და დახმარება')
+  await expect(page.locator('footer')).not.toContainText('Explore destinations')
+  await card.getByText('გადახედვა').click()
+  await expect(page.locator('h1')).toContainText('ტოკიო')
+  await page.goto('/ka/free-kit')
+  await expect(page.getByText('უსაფრთხოება მგზავრობამდე', { exact: true }).first()).toBeVisible()
+  const check = page.getByRole('checkbox').first()
+  await check.check()
+  await language.selectOption('es')
+  await expect(page.getByText('Seguridad antes del viaje', { exact: true }).first()).toBeVisible()
+  await expect(check).toBeChecked()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true
+  )
+})
+
+test('on-device planning reuses the guide and makes no generation requests', async ({ page }) => {
+  const calls = []
+  await page.route('**/api/capabilities', (route) => route.fulfill({ json: { ai: true } }))
+  await page.route('**/api/trips/**', (route) => {
+    calls.push(route.request().url())
+    return route.abort()
+  })
+  await page.goto('/plan?destination=Barcelona&country=Spain')
+  for (let i = 0; i < 3; i++)
+    await page.getByRole('button', { name: 'Continue', exact: true }).click()
+  await page.getByRole('button', { name: 'Plan on this device without AI' }).click()
+  await expect(page.getByText(/Eixample: compare accommodation/)).toBeVisible()
+  await expect(page.getByText(/Set aside time for architecture/)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Get activity suggestions' })).toHaveCount(0)
+  await page.locator('select.language-select').first().selectOption('es')
+  await expect(page.getByText(/Eixample: compara el alojamiento/)).toBeVisible()
+  await page.reload()
+  await expect(page.getByText(/Eixample: compara el alojamiento/)).toBeVisible()
+  await page.locator('select.language-select').first().selectOption('ka')
+  await expect(page.getByText(/Eixample: საცხოვრებელი/)).toBeVisible()
+  expect(calls).toEqual([])
+})
+
+test('Barcelona globe selection leads to reversible planning changes and Spanish print', async ({
+  page
+}) => {
+  const calls = []
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+      return type.includes('webgl') ? null : original.call(this, type, ...args)
+    }
+  })
+  await page.route('**/api/capabilities', (route) => route.fulfill({ json: { ai: true } }))
+  await page.route('**/api/trips/**', (route) => {
+    calls.push(route.request().url())
+    return route.abort()
+  })
+  await page.goto('/')
+  await page.getByRole('link', { name: /Explore Barcelona/ }).click()
+  await page.waitForURL('**/globe?focus=barcelona')
+  await page
+    .getByRole('region', { name: 'Destination planning panel' })
+    .getByRole('link', { name: 'Plan this trip', exact: true })
+    .click()
+  await expect(page.getByLabel('Destination', { exact: true })).toHaveValue('Barcelona')
+  for (let i = 0; i < 3; i++)
+    await page.getByRole('button', { name: 'Continue', exact: true }).click()
+  await page.getByRole('button', { name: 'Plan on this device without AI' }).click()
+  const day = page.locator('.day-card').nth(1)
+  const originalDay = await day.innerText()
+  const rest = page.locator('.suggestion-card').filter({ hasText: 'Leave a quieter afternoon' })
+  await rest.locator('summary').click()
+  expect(await day.innerText()).toBe(originalDay)
+  await rest.getByRole('button', { name: 'Edit suggestion', exact: true }).click()
+  await rest.getByLabel('Edit suggested text').fill('Paseo corto y descanso cerca del alojamiento.')
+  await rest.getByRole('button', { name: 'Apply change', exact: true }).click()
+  await expect(day).toContainText('Paseo corto y descanso cerca del alojamiento.')
+  const rain = page.locator('.suggestion-card').filter({ hasText: 'Prepare an indoor alternative' })
+  await rain.locator('summary').click()
+  await rain.getByRole('button', { name: 'Skip suggestion' }).click()
+  await expect(rain.locator('summary')).toContainText('Skipped')
+  await page.locator('select.language-select').first().selectOption('es')
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'es')
+  await expect(day).toContainText('Paseo corto y descanso cerca del alojamiento.')
+  await page.emulateMedia({ media: 'print' })
+  await expect(page.locator('.plan-suggestions')).toBeHidden()
+  await expect(day.getByText('Tarde', { exact: true })).toBeVisible()
+  await expect(day).toContainText('Paseo corto y descanso cerca del alojamiento.')
+  await page.emulateMedia({ media: 'screen' })
+  const applied = page
+    .locator('.suggestion-card')
+    .filter({ hasText: 'Deja una tarde más tranquila' })
+  await applied.locator('summary').click()
+  await applied.getByRole('button', { name: 'Deshacer cambio' }).click()
+  await expect(day).not.toContainText('Paseo corto y descanso cerca del alojamiento.')
+  await expect(
+    page
+      .locator('.suggestion-card')
+      .filter({ hasText: 'Prepara una alternativa a cubierto' })
+      .locator('summary')
+  ).toContainText('Omitido')
+  expect(calls).toEqual([])
 })

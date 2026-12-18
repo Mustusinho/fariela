@@ -1,7 +1,8 @@
 'use client'
 import { useLanguage, LanguageSelect } from './LanguageProvider'
 import Brand from './Brand'
-import Link from 'next/link'
+import Link from '@/components/layout/SiteLink'
+import { unprefixedPath } from '@/lib/public-language-path.mjs'
 import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 const links = [
@@ -16,7 +17,7 @@ const links = [
 export default function Header() {
   const { t } = useLanguage()
   const [open, setOpen] = useState(false),
-    path = usePathname(),
+    path = unprefixedPath(usePathname()),
     button = useRef(null)
   useEffect(() => setOpen(false), [path])
   useEffect(() => {

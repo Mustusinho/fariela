@@ -1,11 +1,13 @@
 'use client'
+import { Copy, useLanguage } from '@/components/layout/LanguageProvider'
 import { useState } from 'react'
 export default function ShareButton({ title }) {
+  const { t } = useLanguage()
   const [status, setStatus] = useState('')
   async function share() {
     try {
       const url = window.location.href
-      if (navigator.share) await navigator.share({ title, url })
+      if (navigator.share) await navigator.share({ title: t(title), url })
       else {
         await navigator.clipboard.writeText(url)
         setStatus('Link copied.')
@@ -18,10 +20,10 @@ export default function ShareButton({ title }) {
   return (
     <div className="mt-8">
       <button onClick={share} className="btn-secondary">
-        Share this guide
+        <Copy>Share this guide</Copy>
       </button>
       <p role="status" className="text-sm mt-2">
-        {status}
+        <Copy>{status}</Copy>
       </p>
     </div>
   )

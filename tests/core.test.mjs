@@ -362,9 +362,26 @@ test('concurrent map reservations stop at the daily or monthly ceiling and fail 
   ]) {
     const totals = { 'fariela:preview-maps:day': day, 'fariela:preview-maps:month': month }
     const store = { rpc: async (_, args) => ({ data: ++totals[args.p_key] <= args.p_limit }) }
-    const results = await Promise.all(Array.from({ length: 5 }, () => reserveMap(store, true)))
+    const results = await Promise.all(Array.from({ length: 5 }, () => reserveMap(store, true, {})))
     assert.equal(results.filter(Boolean).length, 1)
   }
+})
+
+test('the expanded map budget is opt-in and keeps the existing counters', async () => {
+  const reservations = []
+  const store = { rpc: async (_, args) => {
+    reservations.push([args.p_key, args.p_limit])
+    return { data: true }
+  } }
+  const expanded = { FARIELA_PREVIEW_MAP_BUDGET: 'expanded' }
+  await reserveMap(store, true, { FARIELA_PREVIEW_MAP_BUDGET: 'invalid' })
+  await reserveMap(store, true, expanded)
+  await reserveMap(store, false, expanded)
+  assert.deepEqual(reservations, [
+    ['fariela:preview-maps:day', 20], ['fariela:preview-maps:month', 200],
+    ['fariela:preview-maps:day', 100], ['fariela:preview-maps:month', 1000],
+    ['fariela:maps:day', 1000], ['fariela:maps:month', 35000]
+  ])
 })
 
 test('AI-only preview requires durable counters and leaves other providers disabled', () => {

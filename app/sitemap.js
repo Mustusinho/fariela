@@ -1,24 +1,27 @@
 import { readConfig } from '@/lib/config.mjs'
-import { destinations } from '@/lib/destinations'
-import { blogPosts } from '@/lib/db/data'
+import { alternatePages, languageAlternates } from '@/lib/marketing-pages'
+
 export default function sitemap() {
-  const c = readConfig()
-  if (!c.indexable || !c.appUrl) return []
-  const paths = [
-    '/',
+  const config = readConfig()
+  if (!config.indexable || !config.appUrl) return []
+  const otherPages = [
     '/about',
     '/contact',
-    '/destinations',
     '/globe',
-    '/blog',
-    '/free-kit',
     '/privacy',
     '/terms',
     '/affiliate-disclosure',
     '/cookies',
-    '/accessibility',
-    ...destinations.map((d) => `/destinations/${d.slug}`),
-    ...blogPosts.map((p) => `/blog/${p.slug}`)
+    '/accessibility'
   ]
-  return paths.map((path) => ({ url: new URL(path, c.appUrl).toString() }))
+  return [
+    ...alternatePages.flatMap((path) => {
+      const languages = languageAlternates(path, config.appUrl)
+      return [languages.en, languages.es, languages.ka].map((url) => ({
+        url,
+        alternates: { languages }
+      }))
+    }),
+    ...otherPages.map((path) => ({ url: new URL(path, config.appUrl).href }))
+  ]
 }

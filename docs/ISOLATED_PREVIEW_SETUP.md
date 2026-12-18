@@ -80,4 +80,4 @@ The only accepted model is gpt-6-luna. The database reserves up to 800 attempts 
 
 ## Protected Mapbox preview
 
-The map opens in Earth. Satellite and Streets share one Mapbox instance when switching between them. The isolated database allows up to 20 map starts per day and 200 per 31-day window across the protected preview. These app limits do not cap Mapbox account usage. Review account usage before opting in, and use the exact preview alias allowed by the token.
+The map opens in Earth. Satellite and Streets share one Mapbox instance when switching between them. The isolated database defaults to 20 map starts per day and 200 per 31-day window across the protected preview. After verifying account usage, tier, token restrictions and spending authorization, the branch-only setting `FARIELA_PREVIEW_MAP_BUDGET=expanded` selects 100/day and 1,000 per 31 days. Removing the setting restores the defaults. Both profiles share the same counters. These app limits do not cap Mapbox account usage. Review account usage before opting in, and use the exact preview alias allowed by the token.

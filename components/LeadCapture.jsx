@@ -1,4 +1,5 @@
 'use client'
+import { Copy } from '@/components/layout/LanguageProvider'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { trackEvent } from '@/lib/events'
@@ -51,25 +52,25 @@ export default function LeadCapture({ placement = 'homepage' }) {
   return (
     <section id="free-kit" className="kit-capture">
       <div>
-        <p className="eyebrow">Before you go</p>
-        <h2>Free travel kit</h2>
+        <p className="eyebrow"><Copy>Before you go</Copy></p>
+        <h2><Copy>Free travel kit</Copy></h2>
         <p>
-          General checklists for packing, arrival, documents, budget prep and emergency preparation.
-          Use the planner for an itinerary based on your choices.
+          <Copy>General checklists for packing, arrival, documents, budget prep and emergency preparation.
+          Use the planner for an itinerary based on your choices.</Copy>
         </p>
         <Link
           href="/free-kit"
           className="btn-secondary inline-block mt-5"
           onClick={() => trackEvent('free_kit_requested', { placement })}
         >
-          Open the free kit
+          <Copy>Open the free kit</Copy>
         </Link>
       </div>
       {cap?.leads && (
         <form onSubmit={submit} className="space-y-3">
-          <h3>Request your kit</h3>
+          <h3><Copy>Request your kit</Copy></h3>
           <label className="field-label">
-            Name
+            <Copy>Name</Copy>
             <input
               name="name"
               className="input-femin"
@@ -80,7 +81,7 @@ export default function LeadCapture({ placement = 'homepage' }) {
             />
           </label>
           <label className="field-label">
-            Email
+            <Copy>Email</Copy>
             <input
               name="email"
               type="email"
@@ -92,25 +93,25 @@ export default function LeadCapture({ placement = 'homepage' }) {
             />
           </label>
           <label className="honeypot" aria-hidden="true">
-            Website
+            <Copy>Website</Copy>
             <input name="website" tabIndex={-1} autoComplete="off" />
           </label>
           <label className="checkbox-label">
-            <input name="consent" type="checkbox" required disabled={busy || success} /> Save my
-            name and email for this request. See the <Link href="/privacy">Privacy Policy</Link>.
+            <input name="consent" type="checkbox" required disabled={busy || success} /> <Copy>Save my
+            name and email for this request. See the</Copy> <Link href="/privacy"><Copy>Privacy Policy</Copy></Link>.
           </label>
           {cap.email && (
             <label className="checkbox-label">
-              <input name="emailRequested" type="checkbox" disabled={busy || success} /> Send a
-              one-time email with the kit link.
+              <input name="emailRequested" type="checkbox" disabled={busy || success} /> <Copy>Send a
+              one-time email with the kit link.</Copy>
             </label>
           )}
-          <p className="text-xs text-gray-600">This does not subscribe you to marketing.</p>
+          <p className="text-xs text-gray-600"><Copy>This does not subscribe you to marketing.</Copy></p>
           <button className="btn-primary" disabled={busy || success}>
-            {busy ? 'Saving…' : success ? 'Request saved' : 'Request kit'}
+            <Copy>{busy ? 'Saving…' : success ? 'Request saved' : 'Request kit'}</Copy>
           </button>
           <p role="status" className="text-sm">
-            {status}
+            <Copy>{status}</Copy>
           </p>
         </form>
       )}
