@@ -9,6 +9,8 @@ import { localizedCountry } from '@/lib/language.mjs'
 import { trackEvent } from '@/lib/events'
 import TripResult from './TripResult'
 import PlanSuggestions from './PlanSuggestions'
+const draftKey = 'fariela-draft'
+const legacyDraftKey = 'femintravel-draft'
 const defaults = {
   destination: '',
   country: '',
@@ -49,7 +51,7 @@ function Choice({ label, name, value, options, onChange }) {
     <label className="field-label">
       {t(label)}
       <select
-        className="input-femin"
+        className="input-fariela"
         name={name}
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -79,7 +81,9 @@ export default function Planner({ initialDestination, initialCountry = '' }) {
     heading = useRef(null)
   useEffect(() => {
     try {
-      const saved = JSON.parse(sessionStorage.getItem('femintravel-draft') || 'null')
+      const saved = JSON.parse(
+        sessionStorage.getItem(draftKey) ?? sessionStorage.getItem(legacyDraftKey) ?? 'null'
+      )
       if (saved) {
         const samePlace =
           initialDestination === saved.input?.destination &&
@@ -112,9 +116,10 @@ export default function Planner({ initialDestination, initialCountry = '' }) {
     if (ready)
       try {
         sessionStorage.setItem(
-          'femintravel-draft',
+          draftKey,
           JSON.stringify({ input: { ...input, passportNotes: '' }, step, result })
         )
+        sessionStorage.removeItem(legacyDraftKey)
       } catch {}
   }, [ready, input, step, result])
   useEffect(() => {
@@ -189,7 +194,8 @@ export default function Planner({ initialDestination, initialCountry = '' }) {
   }
   function clear() {
     try {
-      sessionStorage.removeItem('femintravel-draft')
+      sessionStorage.removeItem(draftKey)
+      sessionStorage.removeItem(legacyDraftKey)
     } catch {}
     setInput({ ...defaults })
     setResult(null)
@@ -324,7 +330,7 @@ export default function Planner({ initialDestination, initialCountry = '' }) {
               <label className="field-label">
                 {t('Destination')}
                 <input
-                  className="input-femin"
+                  className="input-fariela"
                   value={input.destination}
                   onChange={(e) => update('destination', e.target.value)}
                   maxLength={120}
@@ -336,7 +342,7 @@ export default function Planner({ initialDestination, initialCountry = '' }) {
               <label className="field-label">
                 {t('Country (optional)')}
                 <input
-                  className="input-femin"
+                  className="input-fariela"
                   value={input.country}
                   onChange={(e) => update('country', e.target.value)}
                   maxLength={80}
@@ -354,7 +360,7 @@ export default function Planner({ initialDestination, initialCountry = '' }) {
                 <label className="field-label">
                   {t('Trip length (1–14 days)')}
                   <input
-                    className="input-femin"
+                    className="input-fariela"
                     type="number"
                     min={1}
                     max={14}
@@ -367,7 +373,7 @@ export default function Planner({ initialDestination, initialCountry = '' }) {
                   <label className="field-label">
                     {t('Arrival date')}
                     <input
-                      className="input-femin"
+                      className="input-fariela"
                       type="date"
                       value={input.startDate}
                       onChange={(e) => update('startDate', e.target.value)}
@@ -376,7 +382,7 @@ export default function Planner({ initialDestination, initialCountry = '' }) {
                   <label className="field-label">
                     {t('Departure date')}
                     <input
-                      className="input-femin"
+                      className="input-fariela"
                       type="date"
                       min={input.startDate}
                       value={input.endDate}
@@ -463,7 +469,7 @@ export default function Planner({ initialDestination, initialCountry = '' }) {
               <label className="field-label">
                 {t('Passport or visa planning constraints (optional)')}
                 <textarea
-                  className="input-femin"
+                  className="input-fariela"
                   rows={3}
                   maxLength={300}
                   value={input.passportNotes}

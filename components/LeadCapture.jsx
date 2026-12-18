@@ -73,7 +73,7 @@ export default function LeadCapture({ placement = 'homepage' }) {
             <Copy>Name</Copy>
             <input
               name="name"
-              className="input-femin"
+              className="input-fariela"
               maxLength={80}
               required
               autoComplete="given-name"
@@ -85,7 +85,7 @@ export default function LeadCapture({ placement = 'homepage' }) {
             <input
               name="email"
               type="email"
-              className="input-femin"
+              className="input-fariela"
               maxLength={254}
               required
               autoComplete="email"

@@ -52,11 +52,11 @@ DO $$ BEGIN
   RAISE EXCEPTION 'Reset request window retained its old count';
  END IF;
 END $$;
-INSERT INTO public.leads(name,email,consent_at) VALUES('QA only','migration-qa@femintravel.test',now());
-INSERT INTO public.leads(name,email,consent_at) VALUES('QA updated','migration-qa@femintravel.test',now())
+INSERT INTO public.leads(name,email,consent_at) VALUES('QA only','migration-qa@fariela.test',now());
+INSERT INTO public.leads(name,email,consent_at) VALUES('QA updated','migration-qa@fariela.test',now())
 ON CONFLICT(email) DO UPDATE SET name=excluded.name;
 DO $$ BEGIN
- IF (SELECT count(*) FROM public.leads WHERE email='migration-qa@femintravel.test')<>1 THEN
+ IF (SELECT count(*) FROM public.leads WHERE email='migration-qa@fariela.test')<>1 THEN
   RAISE EXCEPTION 'Duplicate email was not deduplicated';
  END IF;
 END $$;
@@ -78,7 +78,7 @@ DO $$ BEGIN
  EXCEPTION WHEN insufficient_privilege THEN NULL;
  END;
  BEGIN
-  INSERT INTO public.leads(name,email) VALUES('QA access must fail','rls-denied@femintravel.test');
+  INSERT INTO public.leads(name,email) VALUES('QA access must fail','rls-denied@fariela.test');
   RAISE EXCEPTION 'Anonymous lead insertion unexpectedly succeeded';
  EXCEPTION WHEN insufficient_privilege THEN NULL;
  END;

@@ -4,11 +4,11 @@ The release target is the Fariela Vercel project connected to `Mustusinho/fariel
 
 ## Go-live sequence
 
-The default scope is the full Fariela release. Use a Fariela-branded origin and verify its ownership, routing and TLS before assigning production traffic. The former custom domain is no longer owned by Gio. It is retired from the launch plan.
+The default scope is the full Fariela release. Vercel has verified `fariela.vercel.app` as the project's only assigned domain. It currently serves the previous production deployment.
 
 | Order | Owner | Status | Completion check |
 | --- | --- | --- | --- |
-| 1. Confirm public identity | Gio and launch operator | Fariela name and public inbox approved | The approved support inbox is configured in Vercel. Confirm a Fariela-branded public origin and route it to the tested production build. |
+| 1. Confirm public identity | Gio and launch operator | Fariela name, address and inbox confirmed | Vercel has verified `fariela.vercel.app`. Route it to the tested production build and confirm the public support inbox on the contact page. |
 | 2. Connect production storage | Launch operator and account owner | Waiting on production credentials | Use a production Supabase project separate from preview. Apply the versioned schema, confirm role boundaries and configure retention and rate limiting. Test write, recovery and expiration with synthetic data. |
 | 3. Connect the launch integrations | Launch operator and account owner | Waiting on provider access | Bind the public Mapbox token to the confirmed origin and validate usage controls. Verify the AI model and budget if enabled. Confirm booking partner access before exposing in-app inventory. Dated provider links are ready. |
 | 4. Stage and test | Launch operator | Local-only build verified | The staged build uses the approved production settings. Check EN, ES and KA, the globe, local plan, PDF export, provider links and every enabled integration. Confirm the canonical address and expected indexing state. |
@@ -18,7 +18,7 @@ The default scope is the full Fariela release. Use a Fariela-branded origin and 
 
 | Setting | What goes there |
 | --- | --- |
-| `NEXT_PUBLIC_APP_URL` | Confirmed HTTPS origin with no path. |
+| `NEXT_PUBLIC_APP_URL` | `https://fariela.vercel.app` with no path. |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Public inbox approved for support and privacy requests. |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `RATE_LIMIT_SALT` | Dedicated production database URL, server-only role key and private rate-limit salt. Set these in Vercel Production. |
 | `MAPBOX_MAPS_ENABLED`, `MAPBOX_PUBLIC_TOKEN` | Intentional opt-in and dedicated browser token restricted to the approved origin. |
@@ -30,7 +30,7 @@ Enter secret values directly in Vercel Production. Keep preview credentials scop
 ### Verified baseline
 
 - The protected branch serves the current Fariela code, including recovery links in preview and dated stay searches. The local-only production build passed 23 unit tests and three focused browser journeys.
-- The legacy production alias serves `dd340ed`. Preserve the deployment for rollback. Detach the retired custom domain assignments from the Vercel project. Keep the legacy generated alias available until the Fariela replacement is ready.
+- The new production domain serves `dd340ed`. Preserve that deployment for rollback. The retired domain assignments have been removed from the project.
 - The approved public contact is configured. Production still needs its own Supabase credentials and rate-limit salt. The shared legacy Mapbox setting does not establish a restricted production token.
 - If Gio opts into the public beta, set `FARIELA_PUBLIC_LOCAL_ONLY=true` on Production and stage that build. Its scope is Earth, local planning, PDF and provider search links. The production flag isolates AI, cloud saving, transactional email and analytics from inherited settings. Both release paths need the confirmed public origin.
 
@@ -40,7 +40,7 @@ The [isolated preview runbook](ISOLATED_PREVIEW_SETUP.md) applies to Preview.
 
 - [x] Confirm the owner-controlled Vercel project is linked to `Mustusinho/fariela`. The repository build settings are in `vercel.json`.
 - [ ] Use isolated preview credentials and a test database. Do not send test leads/messages to real customers.
-- [ ] For UI/checklist QA before live setup, set `FEMINTRAVEL_PREVIEW_CHECKLIST=true` on Vercel **Preview**, scoped to `feat/femintravel-production-v2`, and redeploy. Inherited provider credentials are disabled; no live AI, storage, email, analytics or external geocoding is exercised. Production ignores this flag. Remove the branch override only when the isolated live-preview integration checks below can be completed.
+- [ ] For UI/checklist QA before live setup, set `FARIELA_PREVIEW_CHECKLIST=true` on Vercel **Preview**, scoped to `feat/femintravel-production-v2`, and redeploy. Inherited provider credentials are disabled; no live AI, storage, email, analytics or external geocoding is exercised. Production ignores this flag. Remove the branch override only when the isolated live-preview integration checks below can be completed.
 - [ ] Copy names from `.env.example` into the appropriate Vercel environments; never commit actual values.
 - [ ] Review legacy names deliberately: configure server-only `SUPABASE_URL`, `NEXT_PUBLIC_APP_URL` and `OPENAI_TRAVEL_MODEL` instead of relying on `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_BASE_URL` or `AI_MODEL`. Keep production variables untouched during preview repair. Private `EMAIL_TO`/admin addresses do not establish a public contact inbox.
 - [ ] Set `NEXT_PUBLIC_APP_URL` to the real HTTPS application origin with no path and `NEXT_PUBLIC_CONTACT_EMAIL` to an actually owned, monitored inbox. Production builds reject missing values.

@@ -93,7 +93,7 @@ function Suggestion({ suggestion, decision, onDecide }) {
               {t('Edit suggested text')}
               <textarea
                 ref={field}
-                className="input-femin"
+                className="input-fariela"
                 rows={4}
                 required
                 maxLength={maxLength}

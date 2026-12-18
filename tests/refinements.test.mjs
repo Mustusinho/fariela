@@ -61,7 +61,7 @@ test('the preview save switch enables only trip persistence and requires isolate
   const env = {
     VERCEL_ENV: 'preview',
     NODE_ENV: 'production',
-    FEMINTRAVEL_PREVIEW_CHECKLIST: 'true',
+    FARIELA_PREVIEW_CHECKLIST: 'true',
     FARIELA_PREVIEW_TRIP_SAVE: 'true',
     SUPABASE_URL: 'https://isolated.example',
     SUPABASE_SERVICE_ROLE_KEY: 'test',

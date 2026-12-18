@@ -14,12 +14,12 @@ The baseline creates five application tables and seeds ten destinations without 
 Prefer the Supabase CLI so the filename versions are recorded in migration history. Use a separate CLI profile for the new account, verify the project reference in its dashboard, and review the dry run before pushing:
 
 ```text
-npx --yes supabase --profile femintravel-preview login
-npx --yes supabase --profile femintravel-preview link --project-ref <new-isolated-project-ref>
-npx --yes supabase --profile femintravel-preview migration list
-npx --yes supabase --profile femintravel-preview db push --dry-run
-npx --yes supabase --profile femintravel-preview db push
-npx --yes supabase --profile femintravel-preview migration list
+npx --yes supabase --profile fariela-preview login
+npx --yes supabase --profile fariela-preview link --project-ref <new-isolated-project-ref>
+npx --yes supabase --profile fariela-preview migration list
+npx --yes supabase --profile fariela-preview db push --dry-run
+npx --yes supabase --profile fariela-preview db push
+npx --yes supabase --profile fariela-preview migration list
 ```
 
 The final list should show versions `20261002204904` and `20261002204956` locally and remotely. If you already applied the files in the dashboard SQL editor, reconcile those exact versions in migration history after confirming both completed; do not blindly rerun the security migration, which creates named policies. Never reset a remote database.
@@ -42,7 +42,7 @@ In the existing Fariela Vercel project, select **Preview** and restrict each ove
 | `MAPBOX_MAPS_ENABLED` | Production-only. Preview uses the dedicated settings below and never uses Mapbox for search. |
 | `FARIELA_PREVIEW_MAPBOX` and `MAPBOX_PREVIEW_PUBLIC_TOKEN` | Opt in only on the protected feature branch with a separate browser token restricted in Mapbox to the exact Vercel branch alias. When Vercel does not supply a branch alias, the configured HTTPS preview origin is used. Keep the flag false while the token is absent. |
 | `FARIELA_PREVIEW_TRIP_SAVE` | Enables recovery links on this branch with isolated Supabase credentials and the existing rate-limit salt. See the trial below. |
-| `FEMINTRAVEL_PREVIEW_CHECKLIST` | Keep the existing branch override `true` until the live-integration verification gate passes. This disables provider calls/storage even when credentials are present. |
+| `FARIELA_PREVIEW_CHECKLIST` | Use `true` until the live-integration verification gate passes. Existing deployments continue to read the former variable when the Fariela variable is unset. Either variable applies only to Preview. |
 | `NEXT_PUBLIC_ANALYTICS_ENABLED` | Keep `false` during initial provider QA unless limited first-party measurement is deliberately enabled. |
 | `SITE_INDEXING_ENABLED` | Keep `false`; preview remains noindex regardless. |
 | `NEXT_PUBLIC_AFFILIATES_ENABLED`, `NEXT_PUBLIC_PREMIUM_ENABLED` | Keep `false` unless actual relevant infrastructure exists. No checkout is implemented. |
@@ -85,7 +85,7 @@ The map opens in Earth. Satellite and Streets share one Mapbox instance when swi
 
 ## Recovery link trial
 
-Keep `FEMINTRAVEL_PREVIEW_CHECKLIST=true`. After confirming the branch uses the isolated database and both migrations are applied, set `FARIELA_PREVIEW_TRIP_SAVE=true` on this branch's Preview environment. The capability only covers saving and retrieving trips. Analytics, lead capture, email and geocoding retain their existing preview restrictions. Remove the flag and redeploy to stop saves and reads on the preview alias.
+Keep `FARIELA_PREVIEW_CHECKLIST=true`. After confirming the branch uses the isolated database and both migrations are applied, set `FARIELA_PREVIEW_TRIP_SAVE=true` on this branch's Preview environment. The capability only covers saving and retrieving trips. Analytics, lead capture, email and geocoding retain their existing preview restrictions. Remove the flag and redeploy to stop saves and reads on the preview alias.
 
 The service enforces a shared limit of 500 save attempts per 31-day window plus the existing per-visitor rate limit. Saved plans use 30-day links. The database stores a hash, and the app excludes passport notes and refuses expired links. Anyone holding a working link can view its plan. The isolated project has both migrations. The cleanup function is present and must be scheduled before public release.
 

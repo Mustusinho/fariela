@@ -59,7 +59,7 @@ export default function StaySearch({ destination, trip, env, onProviderClick }) 
           <label key={field} className="field-label min-w-0">
             {t(label)}
             <input
-              className="input-femin min-w-0"
+              className="input-fariela min-w-0"
               type={type}
               min={min}
               max={type === 'number' ? 30 : undefined}
@@ -70,7 +70,11 @@ export default function StaySearch({ destination, trip, env, onProviderClick }) 
         ))}
         <label className="field-label min-w-0">
           {t('Children')}
-          <select className="input-femin" value={form.childAges.length} onChange={childrenChanged}>
+          <select
+            className="input-fariela"
+            value={form.childAges.length}
+            onChange={childrenChanged}
+          >
             {Array.from({ length: 11 }, (_, count) => (
               <option key={count} value={count}>
                 {count}
@@ -85,7 +89,7 @@ export default function StaySearch({ destination, trip, env, onProviderClick }) 
               type="number"
               min={0}
               max={17}
-              className="input-femin"
+              className="input-fariela"
               value={age}
               onChange={(event) => ageChanged(index, event.target.value)}
             />

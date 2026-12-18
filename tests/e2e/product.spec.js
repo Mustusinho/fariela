@@ -303,7 +303,7 @@ test('lead form only confirms a request after server confirmation', async ({ pag
   })
   await page.goto('/')
   await page.getByLabel('Name', { exact: true }).fill('QA only')
-  await page.getByLabel('Email', { exact: true }).fill('qa@femintravel.test')
+  await page.getByLabel('Email', { exact: true }).fill('qa@fariela.test')
   await page.getByRole('checkbox', { name: /Save my name and email/ }).check()
   await page.getByRole('button', { name: 'Request kit', exact: true }).click()
   await expect(page.getByText('Your request could not be saved.', { exact: true })).toBeVisible()
@@ -345,6 +345,15 @@ test('saving only exposes a recovery link after durable server confirmation', as
     )
   })
   await page.goto('/plan')
+  await expect
+    .poll(() =>
+      page.evaluate(() => ({
+        destination: JSON.parse(sessionStorage.getItem('fariela-draft') || 'null')?.input
+          ?.destination,
+        oldDraft: sessionStorage.getItem('femintravel-draft')
+      }))
+    )
+    .toEqual({ destination: input.destination, oldDraft: null })
   await page.getByRole('button', { name: 'Save & get recovery link', exact: true }).click()
   await expect(page.getByText('The trip could not be saved.', { exact: true })).toBeVisible()
   await expect(page.getByLabel('Recovery link', { exact: true })).toHaveCount(0)

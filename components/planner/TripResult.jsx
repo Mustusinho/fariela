@@ -171,7 +171,7 @@ export default function TripResult({
                 <input
                   readOnly
                   value={url}
-                  className="input-femin"
+                  className="input-fariela"
                   onFocus={(e) => e.target.select()}
                 />
               </label>
@@ -185,7 +185,7 @@ export default function TripResult({
                     <input
                       type="email"
                       name="email"
-                      className="input-femin"
+                      className="input-fariela"
                       maxLength={254}
                       required
                     />

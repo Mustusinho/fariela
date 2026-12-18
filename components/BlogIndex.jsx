@@ -22,13 +22,13 @@ export default function BlogIndex({ posts }) {
             maxLength={120}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            className="input-femin"
+            className="input-fariela"
           />
         </label>
         <label className="field-label">
           <Copy>Category</Copy>
           <select
-            className="input-femin"
+            className="input-fariela"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
           >

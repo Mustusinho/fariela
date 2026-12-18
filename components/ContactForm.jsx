@@ -42,7 +42,7 @@ export default function ContactForm() {
             name={name}
             type={type}
             maxLength={max}
-            className="input-femin"
+            className="input-fariela"
             required
             disabled={busy || sent}
           />
@@ -52,7 +52,7 @@ export default function ContactForm() {
         <Copy>Message</Copy>
         <textarea
           name="message"
-          className="input-femin"
+          className="input-fariela"
           maxLength={4000}
           rows={6}
           required

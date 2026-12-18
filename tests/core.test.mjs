@@ -87,8 +87,8 @@ test('production configuration rejects partially configured and unprotected inte
     configErrors({
       NODE_ENV: 'production',
       VERCEL_ENV: 'production',
-      NEXT_PUBLIC_APP_URL: 'https://femintravel.test',
-      NEXT_PUBLIC_CONTACT_EMAIL: 'owner@femintravel.test',
+      NEXT_PUBLIC_APP_URL: 'https://fariela.test',
+      NEXT_PUBLIC_CONTACT_EMAIL: 'owner@fariela.test',
       SUPABASE_URL: 'https://project.supabase.co',
       SUPABASE_SERVICE_ROLE_KEY: 'test-only',
       RATE_LIMIT_SALT: 'x'.repeat(32)
@@ -99,7 +99,7 @@ test('production configuration rejects partially configured and unprotected inte
 test('checklist previews isolate inherited integrations without bypassing production validation', () => {
   const inherited = {
     NODE_ENV: 'production',
-    FEMINTRAVEL_PREVIEW_CHECKLIST: 'true',
+    FARIELA_PREVIEW_CHECKLIST: 'true',
     OPENAI_API_KEY: 'test-only',
     SUPABASE_URL: 'https://project.supabase.co',
     SUPABASE_SERVICE_ROLE_KEY: 'test-only',
@@ -115,6 +115,16 @@ test('checklist previews isolate inherited integrations without bypassing produc
     assert.equal(config[feature], false, feature)
   assert.deepEqual(configErrors(preview), [])
   assert.deepEqual(configErrors({ ...preview, SUPABASE_URL: undefined }), [])
+  const existingPreview = {
+    ...preview,
+    FARIELA_PREVIEW_CHECKLIST: undefined,
+    FEMINTRAVEL_PREVIEW_CHECKLIST: 'true'
+  }
+  assert.equal(readConfig(existingPreview).previewChecklist, true)
+  assert.equal(
+    readConfig({ ...existingPreview, FARIELA_PREVIEW_CHECKLIST: 'false' }).previewChecklist,
+    false
+  )
   for (const VERCEL_ENV of ['production', 'development', undefined]) {
     const env = { ...inherited, VERCEL_ENV }
     assert.equal(readConfig(env).previewChecklist, false)
@@ -122,9 +132,9 @@ test('checklist previews isolate inherited integrations without bypassing produc
     assert.equal(readConfig(env).storage, true)
     assert.ok(configErrors(env).length)
   }
-  assert.ok(configErrors({ ...preview, FEMINTRAVEL_PREVIEW_CHECKLIST: 'false' }).length)
+  assert.ok(configErrors({ ...preview, FARIELA_PREVIEW_CHECKLIST: 'false' }).length)
   assert.ok(
-    configErrors({ ...preview, NEXT_PUBLIC_APP_URL: 'https://femintravel.test/subpath' }).length
+    configErrors({ ...preview, NEXT_PUBLIC_APP_URL: 'https://fariela.test/subpath' }).length
   )
 })
 test('leads require valid email and explicit consent; never accept a honeypot', () => {
@@ -143,16 +153,16 @@ test('leads require valid email and explicit consent; never accept a honeypot', 
 test('preview readiness checks real integration requirements while leaving checklist mode enabled', () => {
   const env = {
     VERCEL_ENV: 'preview',
-    FEMINTRAVEL_PREVIEW_CHECKLIST: 'true',
+    FARIELA_PREVIEW_CHECKLIST: 'true',
     SUPABASE_URL: 'https://project.supabase.co',
     SUPABASE_SERVICE_ROLE_KEY: 'test-only',
     RATE_LIMIT_SALT: 'x'.repeat(32),
-    NEXT_PUBLIC_APP_URL: 'https://preview.femintravel.test',
-    NEXT_PUBLIC_CONTACT_EMAIL: 'owner@femintravel.test',
+    NEXT_PUBLIC_APP_URL: 'https://preview.fariela.test',
+    NEXT_PUBLIC_CONTACT_EMAIL: 'owner@fariela.test',
     OPENAI_API_KEY: 'test-only'
   }
   assert.deepEqual(previewReadinessErrors(env), [])
-  assert.equal(env.FEMINTRAVEL_PREVIEW_CHECKLIST, 'true')
+  assert.equal(env.FARIELA_PREVIEW_CHECKLIST, 'true')
   assert.equal(readConfig(env).storage, false)
   assert.equal(readConfig(env).ai, false)
   for (const name of [
@@ -165,12 +175,20 @@ test('preview readiness checks real integration requirements while leaving check
   assert.ok(previewReadinessErrors({ ...env, RATE_LIMIT_SALT: 'short' }).length)
   assert.ok(previewReadinessErrors({ ...env, VERCEL_ENV: 'production' }).length)
   assert.ok(previewReadinessErrors({ ...env, RESEND_API_KEY: 'test-only' }).length)
+  assert.ok(
+    previewReadinessErrors({
+      ...env,
+      FARIELA_PREVIEW_CHECKLIST: undefined,
+      FEMINTRAVEL_PREVIEW_CHECKLIST: 'true',
+      RESEND_API_KEY: 'test-only'
+    }).length
+  )
   for (const NEXT_PUBLIC_APP_URL of [
     'http://insecure.test',
-    'https://preview.femintravel.test/?',
-    'https://preview.femintravel.test/#',
-    'https://preview.femintravel.test/?token=test',
-    'https://preview.femintravel.test/#fragment'
+    'https://preview.fariela.test/?',
+    'https://preview.fariela.test/#',
+    'https://preview.fariela.test/?token=test',
+    'https://preview.fariela.test/#fragment'
   ])
     assert.ok(previewReadinessErrors({ ...env, NEXT_PUBLIC_APP_URL }).length)
 })
@@ -234,7 +252,7 @@ test('remote regions and oceans do not qualify as travel cities', () => {
 test('social URLs only render secure configured links; flags use explicit true', () => {
   assert.deepEqual(socialLinks({}), [])
   assert.equal(socialLinks({ NEXT_PUBLIC_SOCIAL_X: 'javascript:alert(1)' }).length, 0)
-  assert.equal(socialLinks({ NEXT_PUBLIC_SOCIAL_X: 'https://x.com/femintravel' }).length, 1)
+  assert.equal(socialLinks({ NEXT_PUBLIC_SOCIAL_X: 'https://x.com/fariela' }).length, 1)
   assert.equal(httpsUrl('https://user:password@site.com'), null)
   assert.equal(
     readConfig({ NODE_ENV: 'production', SITE_INDEXING_ENABLED: 'true', VERCEL_ENV: 'preview' })
@@ -318,14 +336,14 @@ test('detailed maps require explicit opt-in, a dedicated public token, counters 
   const preview = {
     ...env,
     VERCEL_ENV: 'preview',
-    FEMINTRAVEL_PREVIEW_CHECKLIST: 'true',
+    FARIELA_PREVIEW_CHECKLIST: 'true',
     FARIELA_PREVIEW_MAPBOX: 'true',
     MAPBOX_PREVIEW_PUBLIC_TOKEN: 'pk.preview.example'
   }
   assert.equal(readConfig(preview).storage, false)
   assert.equal(mapboxToken(readConfig(preview), origin, preview), 'pk.preview.example')
   for (const patch of [
-    { FEMINTRAVEL_PREVIEW_CHECKLIST: 'false' },
+    { FARIELA_PREVIEW_CHECKLIST: 'false' },
     { FARIELA_PREVIEW_MAPBOX: 'false' },
     { MAPBOX_PREVIEW_PUBLIC_TOKEN: '' },
     { MAPBOX_PREVIEW_PUBLIC_TOKEN: 'sk.preview.example' },
@@ -387,7 +405,7 @@ test('the expanded map budget is opt-in and keeps the existing counters', async 
 test('AI-only preview requires durable counters and leaves other providers disabled', () => {
   const env = {
     VERCEL_ENV: 'preview',
-    FEMINTRAVEL_PREVIEW_CHECKLIST: 'true',
+    FARIELA_PREVIEW_CHECKLIST: 'true',
     FARIELA_PREVIEW_AI: 'true',
     OPENAI_API_KEY: 'test',
     SUPABASE_URL: 'https://example.test',

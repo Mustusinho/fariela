@@ -69,7 +69,7 @@ export default async function Article({ params, language = 'en' }) {
           className="object-cover"
         />
       </div>
-      <article className="prose-femin">
+      <article className="prose-fariela">
         <LocalizedContent
           en={renderGuide(p.content)}
           es={renderGuide(translation?.es)}

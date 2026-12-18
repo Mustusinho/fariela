@@ -223,24 +223,24 @@
   text-transform: uppercase;
   color: var(--blue);
 }
-.prose-femin {
+.prose-fariela {
   line-height: 1.8;
   color: #465675;
 }
-.prose-femin h2 {
+.prose-fariela h2 {
   font-size: 25px;
   color: var(--ink);
   margin-top: 30px;
   margin-bottom: 10px;
 }
-.prose-femin p {
+.prose-fariela p {
   margin-bottom: 18px;
 }
-.prose-femin a:not(.btn-primary) {
+.prose-fariela a:not(.btn-primary) {
   color: var(--blue);
   text-decoration: underline;
 }
-.prose-femin ul {
+.prose-fariela ul {
   list-style: disc;
   padding-left: 24px;
 }
@@ -1550,12 +1550,12 @@ button:disabled {
   .btn-secondary {
     @apply bg-secondary text-secondary-foreground font-semibold py-3 px-6 rounded-2xl transition-colors hover:bg-blue-100;
   }
-  .card-femin {
+  .card-fariela {
     @apply bg-white rounded-[20px] shadow-lg p-6 transition-all duration-300
            hover:shadow-xl hover:-translate-y-1;
   }
 
-  .input-femin {
+  .input-fariela {
     @apply w-full px-4 py-3 rounded-2xl border-2 border-input
            focus:border-primary focus:outline-none transition-colors
            bg-white;
@@ -1565,7 +1565,7 @@ button:disabled {
     @apply py-16 md:py-24 px-4 md:px-8;
   }
 
-  .container-femin {
+  .container-fariela {
     @apply max-w-7xl mx-auto;
   }
 }
@@ -1574,7 +1574,7 @@ button:disabled {
   .text-gradient {
     @apply text-primary;
   }
-  .bg-gradient-femin {
+  .bg-gradient-fariela {
     @apply bg-background;
   }
   .animate-fade-in {
