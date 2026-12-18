@@ -39,7 +39,8 @@ In the existing FeminTravel Vercel project, select **Preview** and restrict each
 | `OPENAI_TRAVEL_MODEL` | Optional central model selection; current default is `gpt-6-luna`. `AI_MODEL` is not an alias. |
 | `RESEND_API_KEY` | Optional preview-only transactional-email key. If email is unavailable, add an empty branch override to shadow the shared legacy key. |
 | `EMAIL_FROM` | Pair with Resend: use an actually verified sender/domain. If email is unavailable, also add an empty branch override. Leave both email variables empty together. |
-| `MAPBOX_MAPS_ENABLED` | Leave false. Preview uses Earth and the local atlas; Mapbox is production-only and never used for search. |
+| `MAPBOX_MAPS_ENABLED` | Production-only. Preview uses the dedicated settings below and never uses Mapbox for search. |
+| `FARIELA_PREVIEW_MAPBOX` and `MAPBOX_PREVIEW_PUBLIC_TOKEN` | Opt in only on the protected feature branch with a separate browser token restricted in Mapbox to the exact preview origin in `NEXT_PUBLIC_APP_URL`. Keep the flag false while the token is absent. |
 | `FEMINTRAVEL_PREVIEW_CHECKLIST` | Keep the existing branch override `true` until the live-integration verification gate passes. This disables provider calls/storage even when credentials are present. |
 | `NEXT_PUBLIC_ANALYTICS_ENABLED` | Keep `false` during initial provider QA unless limited first-party measurement is deliberately enabled. |
 | `SITE_INDEXING_ENABLED` | Keep `false`; preview remains noindex regardless. |
@@ -73,6 +74,10 @@ Retention cleanup is provided by `public.purge_expired_data()` but is not schedu
 
 ## AI-only preview
 
-With checklist mode on, set FARIELA_PREVIEW_AI=true on this branch only to opt in to live AI and Supabase rate counters. Storage features, email, external geocoding, analytics and Mapbox stay disabled. Set it to false and redeploy to stop new preview calls; previously deployed builds retain their settings.
+With checklist mode on, set FARIELA_PREVIEW_AI=true on this branch only to opt in to live AI and Supabase rate counters. Storage features, email, external geocoding and analytics stay disabled. Mapbox requires its own separate opt-in. Set the AI flag to false and redeploy to stop new preview calls; previously deployed builds retain their settings.
 
 The only accepted model is gpt-6-luna. The database reserves up to 800 attempts per UTC month across chat, guides and plans per Supabase database. Failures count. Cache hits do not reserve. The estimated $4.16 ceiling uses standard rates and conservative text limits, not an OpenAI account spending cap. Separate databases, old builds, other clients, taxes and price changes are not covered.
+
+## Protected Mapbox preview
+
+The map opens in Earth. Satellite and Streets share one Mapbox instance when switching between them. The isolated database allows up to 20 map starts per day and 200 per 31-day window across the protected preview. These app limits do not cap Mapbox account usage. Review account usage before opting in, and use the exact preview alias allowed by the token.

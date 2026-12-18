@@ -1135,6 +1135,8 @@ button:disabled {
 }
 .map-modes button {
   flex: 1;
+  min-width: 0;
+  min-height: 44px;
   padding: 9px 3px;
   border-radius: 11px;
   font-size: 13px;
@@ -1143,6 +1145,18 @@ button:disabled {
 .map-modes button[aria-pressed='true'] {
   background: var(--blue);
   color: white;
+}
+.map-modes button:disabled {
+  color: #485773;
+  cursor: not-allowed;
+}
+.map-mode-status {
+  flex-shrink: 0;
+  padding: 4px 12px 6px;
+  background: #eff4fb;
+  color: #485773;
+  text-align: center;
+  font-size: 12px;
 }
 .place-search {
   display: flex;
@@ -1244,20 +1258,6 @@ button:disabled {
   position: absolute;
   inset: 0 0 0 auto;
   width: min(380px, 38vw);
-}
-.street-map-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  min-height: 32px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  font-size: 13px;
-  font-weight: 650;
-  color: #1740b9;
-}
-.destination-drawer .street-map-link {
-  color: white;
 }
 .has-place .explore-scene {
   margin-right: min(380px, 38vw);
@@ -1480,7 +1480,7 @@ button:disabled {
     --ink: #111b2e;
     --sun: #ffd75d;
     --paper: #f8fafc;
-    --hero-paper: #fff9ef;
+    --hero-paper: #f7f3ff;
     --background: 210 40% 98%;
     --foreground: 219 46% 12%;
     --card: 0 0% 100%;

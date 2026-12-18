@@ -1,8 +1,8 @@
 import { featuredDestinations, blogPosts } from '@/lib/db/data'
 import { generateTravelBrief, generateChatResponse, generateTripPlan, generateActivitySuggestions } from '@/lib/openai'
 import { reverseGeocode, forwardGeocode, searchLocations } from '@/lib/geocoding'
-import { mapsAvailable, reserveMap } from '@/lib/map-budget.mjs'
-import { getSupabase } from '@/lib/db/supabase'
+import { mapboxToken, mapsAvailable, reserveMap } from '@/lib/map-budget.mjs'
+import { budgetDatabase } from '@/lib/db/supabase'
 import { readConfig } from '@/lib/config.mjs'
 import {
   leadSchema,
@@ -69,8 +69,10 @@ export async function POST(request, { params }) {
     sameOrigin(request)
     if (route === 'maps/start') {
       const origin = request.headers.get('origin')
+      const config = readConfig()
+      const token = mapboxToken(config, origin)
       if (
-        !mapsAvailable(readConfig(), origin) ||
+        !token ||
         origin !== new URL(request.url).origin ||
         request.headers.get('sec-fetch-site') !== 'same-origin' ||
         request.headers.get('x-fariela-map') !== 'start'
@@ -78,8 +80,9 @@ export async function POST(request, { params }) {
         return json({ available: false }, 403)
       }
       await rateLimit(request, 'map_start', 12, 3600)
-      if (!(await reserveMap(getSupabase().supabase))) return json({ available: false }, 429)
-      return json({ token: process.env.MAPBOX_PUBLIC_TOKEN })
+      if (!(await reserveMap(budgetDatabase(), config.mapsPreview)))
+        return json({ available: false }, 429)
+      return json({ token })
     }
     if (route === 'ai/brief') {
       const b = await readBody(request, aiBriefSchema)

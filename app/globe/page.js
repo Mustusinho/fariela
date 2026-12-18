@@ -17,7 +17,6 @@ import {
   AlertTriangle,
   Clock,
   CheckCircle,
-  ArrowUpRight,
   ArrowRight,
   Star,
   HelpCircle
@@ -208,18 +207,6 @@ function DestinationPanel({
     <Link href={'/plan?' + params} className="btn-primary block text-center">
       {t(isRemoteArea && coordinates ? 'Plan from this pin' : 'Plan this trip')}
     </Link>
-  )
-  const { lat, lng } = destination
-  const streetMapLink = Number.isFinite(lat) && Number.isFinite(lng) && (
-    <a
-      href={`https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=16/${lat}/${lng}`}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="street-map-link"
-    >
-      {t('Open street map')}
-      <ArrowUpRight size={14} aria-hidden="true" />
-    </a>
   )
   const note =
     isRemoteArea && coordinates
@@ -516,7 +503,6 @@ function DestinationPanel({
                 <p className="text-white/75 text-xs font-medium mb-2.5">{tripContextLine}</p>
               )}
               <p className="text-xs text-gray-700 bg-white/90 rounded-xl p-2 mt-2">{note}</p>
-              {streetMapLink}
             </>
           )}
         </div>
@@ -639,7 +625,6 @@ function DestinationPanel({
             </div>
             {tripContextLine && <p className="text-gray-500 text-xs mt-1.5">{tripContextLine}</p>}
             <p className="text-xs text-gray-700 bg-white/90 rounded-xl p-2 mt-2">{note}</p>
-            {streetMapLink}
           </>
         )}
       </div>
@@ -929,7 +914,7 @@ function GlobePageContent() {
   }, [satelliteLimited])
   const [mapCenter, setMapCenter] = useState({ lat: 37, lng: 8 })
   const [view, setView] = useState('earth')
-  const [mapsEnabled, setMapsEnabled] = useState(false)
+  const [mapsEnabled, setMapsEnabled] = useState(null)
   const lastView = useRef({ lat: 37, lng: 8 })
 
   const [canLookup, setCanLookup] = useState(null)
@@ -952,7 +937,10 @@ function GlobePageContent() {
         setAiAvailable(c.ai)
         setCanLookup(c.geocoding !== false)
       })
-      .catch(() => setCanLookup(false))
+      .catch(() => {
+        setCanLookup(false)
+        setMapsEnabled(false)
+      })
   }, [])
   useEffect(() => {
     const query = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -1388,19 +1376,23 @@ function GlobePageContent() {
         </div>
       </section>
       <div className="explore-scene">
-        {mapsEnabled && (
-          <div role="group" aria-label="Map view" className="map-modes">
-            {['earth', 'satellite', 'streets'].map((mode) => (
-              <button
-                type="button"
-                key={mode}
-                aria-pressed={view === mode}
-                onClick={() => changeView(mode)}
-              >
-                {t(mode[0].toUpperCase() + mode.slice(1))}
-              </button>
-            ))}
-          </div>
+        <div role="group" aria-label={t('Map view')} className="map-modes">
+          {['earth', 'satellite', 'streets'].map((mode) => (
+            <button
+              type="button"
+              key={mode}
+              disabled={mode !== 'earth' && !mapsEnabled}
+              aria-pressed={view === mode}
+              onClick={() => changeView(mode)}
+            >
+              {t(mode[0].toUpperCase() + mode.slice(1))}
+            </button>
+          ))}
+        </div>
+        {mapsEnabled === false && (
+          <p role="status" className="map-mode-status">
+            {t('Satellite and Streets need a Mapbox connection.')}
+          </p>
         )}
         <div className="map-viewport">
           {detailedMapsAvailable ? (
@@ -1458,11 +1450,11 @@ function GlobePageContent() {
           )}
           {satelliteLimited && view === 'streets' && (
             <p role="status" className="map-notice" style={{ bottom: 42 }}>
-              Satellite imagery is busy. Showing Streets. Try Satellite again later.
+              {t('Satellite imagery is busy. Showing Streets. Try Satellite again later.')}
             </p>
           )}
           {mapFailed && !blocked && (
-            <p className="map-notice">Detailed maps unavailable. Showing Earth.</p>
+            <p role="status" className="map-notice">{t('Detailed maps unavailable. Showing Earth.')}</p>
           )}
         </div>
       </div>

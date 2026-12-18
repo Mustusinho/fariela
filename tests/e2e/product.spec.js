@@ -432,6 +432,24 @@ test('map budget denial keeps the pin without any Mapbox traffic', async ({ page
   await page.getByRole('link', { name: 'Plan this trip' }).click()
   await expect(page.getByLabel('Destination', { exact: true })).toHaveValue('Tokyo')
 })
+test('map modes are visible on Explore when Mapbox is unavailable', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 580 })
+  await page.route('**/api/capabilities', (route) =>
+    route.fulfill({ json: { maps: false, geocoding: false, ai: false } })
+  )
+  const starts = []
+  page.on('request', (request) => {
+    if (new URL(request.url()).pathname === '/api/maps/start') starts.push(request)
+  })
+  await page.goto('/globe')
+  const modes = page.getByRole('group', { name: 'Map view' })
+  await expect(modes).toBeInViewport()
+  await expect(modes.getByRole('button', { name: 'Earth' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(modes.getByRole('button', { name: 'Satellite' })).toBeDisabled()
+  await expect(modes.getByRole('button', { name: 'Streets' })).toBeDisabled()
+  await expect(page.getByText('Satellite and Streets need a Mapbox connection.')).toBeVisible()
+  expect(starts).toHaveLength(0)
+})
 test('a direct map request without an origin never gets a token', async ({ request }) => {
   const response = await request.post('/api/maps/start', { headers: { 'X-Fariela-Map': 'start' } })
   expect(response.status()).toBe(403)
@@ -476,10 +494,8 @@ test('the Barcelona hero and language switcher preserve a trip draft on mobile',
   await expect(pin).toHaveAttribute('href', '/globe?focus=barcelona')
   await pin.click()
   await expect(page.getByRole('heading', { name: 'Barcelona', exact: true })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Abrir mapa de calles' })).toHaveAttribute(
-    'href',
-    /^https:\/\/www\.openstreetmap\.org\/\?mlat=41\..*&mlon=2\..*#map=16\//
-  )
+  await expect(page.getByRole('group', { name: 'Vista del mapa' })).toBeInViewport()
+  await expect(page.getByRole('link', { name: 'Abrir mapa de calles' })).toHaveCount(0)
   await page.getByRole('link', { name: 'Planificar este viaje', exact: true }).click()
   await expect(page.getByLabel('Destino', { exact: true })).toHaveValue('Barcelona')
   await page.getByLabel('Duración').fill('4')

@@ -1,5 +1,5 @@
 import test from 'node:test'
-import { mapsAvailable, reserveMap } from '../lib/map-budget.mjs'
+import { mapboxToken, mapsAvailable, reserveMap } from '../lib/map-budget.mjs'
 import assert from 'node:assert/strict'
 import {
   leadSchema,
@@ -282,7 +282,7 @@ test('reverse lookup rejects remote city matches and unverified villages', () =>
   )
 })
 
-test('detailed maps require production, opt-in, dedicated public token, storage and exact origin', () => {
+test('detailed maps require explicit opt-in, a dedicated public token, counters and exact origin', () => {
   const origin = 'https://travel.example'
   const env = {
     NEXT_PUBLIC_APP_URL: origin,
@@ -314,6 +314,28 @@ test('detailed maps require production, opt-in, dedicated public token, storage 
     'http://travel.example'
   ])
     assert.equal(mapsAvailable(readConfig(env), url, env), false)
+
+  const preview = {
+    ...env,
+    VERCEL_ENV: 'preview',
+    FEMINTRAVEL_PREVIEW_CHECKLIST: 'true',
+    FARIELA_PREVIEW_MAPBOX: 'true',
+    MAPBOX_PREVIEW_PUBLIC_TOKEN: 'pk.preview.example'
+  }
+  assert.equal(readConfig(preview).storage, false)
+  assert.equal(mapboxToken(readConfig(preview), origin, preview), 'pk.preview.example')
+  for (const patch of [
+    { FEMINTRAVEL_PREVIEW_CHECKLIST: 'false' },
+    { FARIELA_PREVIEW_MAPBOX: 'false' },
+    { MAPBOX_PREVIEW_PUBLIC_TOKEN: '' },
+    { MAPBOX_PREVIEW_PUBLIC_TOKEN: 'sk.preview.example' },
+    { SUPABASE_SERVICE_ROLE_KEY: '' },
+    { RATE_LIMIT_SALT: 'short' }
+  ]) {
+    const config = { ...preview, ...patch }
+    assert.equal(mapsAvailable(readConfig(config), origin, config), false)
+  }
+  assert.equal(mapsAvailable(readConfig(preview), 'https://other.example', preview), false)
 })
 test('concurrent map reservations stop at the daily or monthly ceiling and fail closed', async () => {
   for (const [day, month] of [
@@ -328,6 +350,15 @@ test('concurrent map reservations stop at the daily or monthly ceiling and fail 
   assert.equal(await reserveMap(null), false)
   assert.equal(await reserveMap({ rpc: async () => ({ data: true, error: 'offline' }) }), false)
   assert.equal(await reserveMap({ rpc: async () => ({ data: null }) }), false)
+  for (const [day, month] of [
+    [19, 0],
+    [0, 199]
+  ]) {
+    const totals = { 'fariela:preview-maps:day': day, 'fariela:preview-maps:month': month }
+    const store = { rpc: async (_, args) => ({ data: ++totals[args.p_key] <= args.p_limit }) }
+    const results = await Promise.all(Array.from({ length: 5 }, () => reserveMap(store, true)))
+    assert.equal(results.filter(Boolean).length, 1)
+  }
 })
 
 test('AI-only preview requires durable counters and leaves other providers disabled', () => {
