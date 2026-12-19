@@ -1,0 +1,7 @@
+# Working on Fariela
+
+Read [PROJECT_STATUS.md](PROJECT_STATUS.md) first. Check the actual branch, HEAD, pending changes and the latest user request. If the checkpoint predates HEAD, inspect only the intervening names and relevant diffs. Use [the session prompt](docs/FARIELA_WORK_PROMPT.md) to start a new session and [the roadmap](docs/ROADMAP.md) by task ID and open linked runbooks only for the current task. Prefer a targeted test and a short failure excerpt over replaying logs or chat history.
+
+At a handoff, replace the current checkpoint in the same change as the work. Keep it under 350 words. Record what works, exact tests and limitations, outstanding dependencies and the next executable step. Keep history in Git. Verify deployment separately against the branch SHA and runtime. Never store credentials, user data or access links in the checkpoint.
+
+Use the protected feature branch. Respect existing user edits. Require Gio's authorization for commits, pushes, deployments, account changes, spending, publication, destructive actions and external messages. A roadmap entry alone grants no permission. Preserve preview isolation, noindex, attribution, private data controls and durable quotas. Use mocks for metered services. Check English, Spanish and Georgian, keyboard access, mobile and desktop. Run applicable unit tests, lint, build and browser journeys before reporting completion.

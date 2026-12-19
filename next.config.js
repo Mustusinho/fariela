@@ -1,13 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  output: "standalone",
+  output: 'standalone',
+  distDir: process.env.NEXT_DIST_DIR || '.next',
 
   images: {
-    unoptimized: true,
-  },
-
-  experimental: {
-    serverComponentsExternalPackages: ["mongodb"],
+    remotePatterns: [{ protocol: 'https', hostname: 'images.unsplash.com' }]
   },
 
   webpack(config, { dev }) {
@@ -15,32 +12,37 @@ const nextConfig = {
       config.watchOptions = {
         poll: 2000,
         aggregateTimeout: 300,
-        ignored: ["**/node_modules/**", "**/.next/**"],
-      };
+        ignored: ['**/node_modules/**', '**/.next/**']
+      }
     }
-    return config;
+    return config
   },
 
   onDemandEntries: {
     maxInactiveAge: 10000,
-    pagesBufferLength: 2,
+    pagesBufferLength: 2
   },
 
   async headers() {
     return [
       {
-        source: "/api/:path*",
+        source: '/:path*',
         headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+          { key: 'X-Frame-Options', value: 'DENY' },
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
           {
-            key: "Access-Control-Allow-Origin",
-            value: process.env.CORS_ORIGINS || "*",
+            key: 'Content-Security-Policy',
+            value: "base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'"
           },
-          { key: "Access-Control-Allow-Methods", value: "GET,POST,PUT,DELETE,OPTIONS" },
-          { key: "Access-Control-Allow-Headers", value: "Content-Type, Authorization" },
-        ],
-      },
-    ];
-  },
-};
-
-module.exports = nextConfig;
+          ...(process.env.VERCEL_ENV !== 'production' ||
+          process.env.SITE_INDEXING_ENABLED !== 'true'
+            ? [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }]
+            : [])
+        ]
+      }
+    ]
+  }
+}
+module.exports = nextConfig

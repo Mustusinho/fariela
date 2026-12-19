@@ -1,14 +1,22 @@
 {
-  "name": "femintravel",
+  "name": "fariela",
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "cross-env NODE_OPTIONS=--max-old-space-size=512 next dev --hostname 0.0.0.0 --port 3000",
+    "dev": "cross-env NODE_OPTIONS=--max-old-space-size=2048 next dev --hostname 0.0.0.0 --port 3000",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "eslint app components lib scripts tests --ext .js,.jsx,.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:e2e": "playwright test",
+    "format:check": "prettier --check app components/BookingCTAs.jsx components/AffiliateLink.jsx components/BlogIndex.jsx components/ContactForm.jsx components/LeadCapture.jsx components/ShareButton.jsx components/DestinationCard.jsx components/layout components/planner lib tests scripts next.config.js",
+    "prebuild": "node scripts/check-env.mjs",
+    "check:env": "node scripts/check-env.mjs",
+    "check:preview": "node scripts/check-preview.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "5.3.2",
+    "@fontsource-variable/plus-jakarta-sans": "5.3.1",
     "@hookform/resolvers": "^5.1.1",
     "@radix-ui/react-accordion": "^1.2.11",
     "@radix-ui/react-alert-dialog": "^1.1.14",
@@ -39,7 +47,6 @@
     "@radix-ui/react-tooltip": "^1.2.7",
     "@supabase/supabase-js": "^2.47.0",
     "@tanstack/react-table": "^8.21.3",
-    "axios": "^1.10.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
@@ -47,8 +54,8 @@
     "embla-carousel-react": "^8.6.0",
     "input-otp": "^1.4.2",
     "lucide-react": "^0.516.0",
-    "mongodb": "^6.6.0",
-    "next": "^14.2.35",
+    "mapbox-gl": "3.32.0",
+    "next": "15.5.27",
     "next-themes": "^0.4.6",
     "openai": "^4.72.0",
     "react": "^18",
@@ -60,20 +67,51 @@
     "react-resizable-panels": "^3.0.3",
     "recharts": "^2.15.3",
     "remark-gfm": "^4.0.0",
+    "sharp": "0.35.4",
     "sonner": "^2.0.5",
     "tailwind-merge": "^3.3.1",
     "tailwindcss-animate": "^1.0.7",
     "three": "^0.170.0",
-    "uuid": "^9.0.1",
     "vaul": "^1.1.2",
     "zod": "^3.25.67"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.11.1",
+    "@playwright/test": "1.58.2",
+    "@tailwindcss/typography": "^0.5.19",
+    "@types/react": "18.3.28",
     "autoprefixer": "^10.4.19",
     "cross-env": "^10.1.0",
+    "eslint": "8.57.1",
+    "eslint-config-next": "15.5.27",
     "globals": "^16.2.0",
-    "postcss": "^8",
-    "tailwindcss": "^3.4.1"
+    "postcss": "8.5.28",
+    "prettier": "3.6.2",
+    "tailwindcss": "^3.4.1",
+    "typescript": "5.9.3"
   },
-  "packageManager": "yarn@1.22.22"
+  "packageManager": "yarn@1.22.22",
+  "engines": {
+    "node": ">=22 <25"
+  },
+  "resolutions": {
+    "lodash": "4.18.1",
+    "lodash-es": "4.18.1",
+    "postcss": "8.5.28",
+    "ws": "8.22.0",
+    "form-data": "4.0.6",
+    "nanoid": "3.3.18",
+    "**/micromatch/picomatch": "2.3.2",
+    "**/anymatch/picomatch": "2.3.2",
+    "**/readdirp/picomatch": "2.3.2",
+    "**/tinyglobby/picomatch": "4.0.7",
+    "tailwindcss/**/postcss-selector-parser": "6.1.4",
+    "browserslist": "4.29.3",
+    "baseline-browser-mapping": "2.11.27"
+  },
+  "author": {
+    "name": "Giorgi Chavchanidze",
+    "url": "https://github.com/Mustusinho"
+  },
+  "license": "UNLICENSED"
 }
