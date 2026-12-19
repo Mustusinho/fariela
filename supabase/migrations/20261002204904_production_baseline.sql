@@ -6,7 +6,7 @@ CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
 -- Destinations table
 CREATE TABLE IF NOT EXISTS destinations (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT pg_catalog.gen_random_uuid(),
   name VARCHAR(255) NOT NULL,
   country VARCHAR(255) NOT NULL,
   lat DECIMAL(10, 6) NOT NULL,
@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS destinations (
 
 -- Destination briefs cache
 CREATE TABLE IF NOT EXISTS destination_briefs (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT pg_catalog.gen_random_uuid(),
   cache_key VARCHAR(255) UNIQUE NOT NULL,
   place_name VARCHAR(255) NOT NULL,
   country VARCHAR(255),
@@ -32,7 +32,7 @@ CREATE TABLE IF NOT EXISTS destination_briefs (
 
 -- Blog posts table
 CREATE TABLE IF NOT EXISTS blog_posts (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT pg_catalog.gen_random_uuid(),
   slug VARCHAR(255) UNIQUE NOT NULL,
   title VARCHAR(500) NOT NULL,
   excerpt TEXT,
@@ -46,7 +46,7 @@ CREATE TABLE IF NOT EXISTS blog_posts (
 
 -- Leads table
 CREATE TABLE IF NOT EXISTS leads (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT pg_catalog.gen_random_uuid(),
   name VARCHAR(255) NOT NULL,
   email VARCHAR(255) NOT NULL,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
@@ -54,7 +54,7 @@ CREATE TABLE IF NOT EXISTS leads (
 
 -- Events tracking table
 CREATE TABLE IF NOT EXISTS events (
-  id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  id UUID PRIMARY KEY DEFAULT pg_catalog.gen_random_uuid(),
   event_type VARCHAR(100) NOT NULL,
   event_data JSONB,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
