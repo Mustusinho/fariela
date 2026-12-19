@@ -151,3 +151,13 @@ Data snapshot 2026-12-16. To refresh, run `python3 scripts/build-atlas.py cities
 - [GeoNames cities15000](https://download.geonames.org/export/dump/cities15000.zip), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Settlement names, time zones, country codes and rounded coordinates filtered and sorted by population.
 - [Natural Earth 1:50m country polygons](https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_admin_0_countries.geojson), public domain. Quantized rings, not authoritative boundaries.
 - [OurAirports](https://davidmegginson.github.io/ourairports-data/airports.csv), public domain. Airports marked for scheduled service with IATA codes; check current service directly.
+
+## Founder and Ownership
+
+Fariela was founded and developed by Giorgi Chavchanidze.
+
+- GitHub: https://github.com/Mustusinho
+- Contact: farielaofficial@gmail.com
+
+Copyright (c) 2026 Giorgi Chavchanidze.
+See [Copyright and Ownership](COPYRIGHT.md).

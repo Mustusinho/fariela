@@ -1,1 +1,11 @@
-{"framework":"nextjs","installCommand":"yarn install --frozen-lockfile","buildCommand":"yarn build"}
+{
+  "framework": "nextjs",
+  "installCommand": "yarn install --frozen-lockfile",
+  "buildCommand": "yarn build",
+  "git": {
+    "deploymentEnabled": {
+      "docs/fariela-github-cleanup": false,
+      "main": false
+    }
+  }
+}

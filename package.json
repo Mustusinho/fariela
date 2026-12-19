@@ -108,5 +108,10 @@
     "tailwindcss/**/postcss-selector-parser": "6.1.4",
     "browserslist": "4.29.3",
     "baseline-browser-mapping": "2.11.27"
-  }
+  },
+  "author": {
+    "name": "Giorgi Chavchanidze",
+    "url": "https://github.com/Mustusinho"
+  },
+  "license": "UNLICENSED"
 }
